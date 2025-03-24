@@ -63,3 +63,13 @@ def order_from_dict(order_dict:dict):
 # מקבלת אובייקט של עובד וממירה אותו למילון
 def employee_to_dict(order):
     return Order.to_dict(order)
+
+
+#למחוק
+def order_exists(employee_id:str,create_date:str)->bool:
+    if employee_id in order_database:
+        order_list = order_database[employee_id]
+        for order in order_list:
+            if order.create_date == create_date:
+                return True
+        return False
