@@ -1,0 +1,14 @@
+.dish-item{
+    padding: 5px;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.dish-attribute{
+    width: 20%;
+}
+.dish-item > img{
+    border-radius: 5px;
+    width: 15%;
+}

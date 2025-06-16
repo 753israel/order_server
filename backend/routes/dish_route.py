@@ -1,0 +1,121 @@
+from flask import Blueprint, jsonify, request, send_from_directory
+from backend.models.dish import Dish
+from werkzeug.utils import secure_filename
+import os
+import uuid
+import traceback
+import backend.controllers.dish_controller as controller
+
+HTTP_CODE_SUCCESS = 200
+HTTP_CODE_CREATED = 201
+HTTP_CODE_INVALID_DATA = 400
+HTTP_CODE_NOT_AUTHENTICATED = 401  # לא נעשה לוגין
+HTTP_CODE_FORBIDDEN = 403  # אין לך הרשאות
+HTTP_CODE_NOT_FOUND = 404
+HTTP_CODE_SERVER_ERROR = 500
+
+# יצירת נתיב לתיקיית התמונות בתוך תיקיית הבסיס של הפרויקט
+# os.path.join מבטיח שהנתיב יהיה תקני לכל מערכת הפעלה
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+IMAGES = os.path.join(BASE_DIR, 'images')
+
+# root url     http://127.0.0.1:8080
+# employee url http://127.0.0.1:8080/api/employees
+
+dish_bp = Blueprint("dish_bp", __name__)
+
+
+@dish_bp.route("/images/<image_name>")
+def get_image(image_name: str):
+    # send_from_directory קרא קובץ (במקרה הזה תמונה) מהספריה  ושלח
+    #                           directory   filename
+    print("image_path", IMAGES)
+    return send_from_directory(IMAGES, image_name)
+
+
+@dish_bp.route("/api/dishes", methods=["POST"])
+def post_dish():
+    """
+        Create a new dish
+        This function is activated when client sent HTTP POST with dish as multipart/form-data data
+        request holds the data as dictionary
+        convert the dictionary into an Dish instance and save it to database
+    """
+    try:
+
+        print("Request files:", request.files)
+        print("Uploaded file keys:", request.files.keys())  # בדיקה האם המפתח "image" באמת נמצ
+        print("Request files BEFORE conversion:", request.files)
+        dish_dict = request.form.to_dict()  # 1) get multipart as dictionary מקבל את זה בתור מילון
+        image = request.files.get('image')
+        print("Image object:", image)
+
+
+        # image = request.files["image"]
+        if image is None or image.filename.strip() == "":
+            return jsonify({"error": "No image uploaded"}), 400
+        # if image is None:
+        #     return jsonify({"error": "No image uploaded"}), 400
+        # טיפול בתמונה
+        image_path = os.path.join(IMAGES, image.filename)
+        print("Image path:", image_path)
+
+        filename = secure_filename(image.filename)
+        nameArr = filename.split(".")
+        # oultry.jpeg > ["image", "jpeg"]
+        ext = nameArr[len(nameArr) - 1]  # הסיומת של הקובץ
+        image_filename = f"{uuid.uuid4().hex}.{ext}"  # שרשור שם אירעי עם הסיומת המקורית
+        os.makedirs(IMAGES, exist_ok=True)
+        image_path = os.path.join(IMAGES, image_filename)  # ./images/...
+        try:
+            print("Saving image:", image.filename)  # בדיקה האם הקובץ תקין לפני השמירה
+            image.save(image_path)
+            print("Image saved successfully!")  # אישור שהתמונה נשמרה
+        except Exception as e:
+            print("Error saving image:", e)  # אם יש בעיה, נדע מה קרה
+        # image.save(image_path)  # שומר את התמונה
+
+        dish_dict["image"] = image_filename
+        print("Dish dictionary before conversion:", dish_dict)
+
+        dish = controller.dish_from_dict(
+            dish_dict)  # 2) convert dict to Dish instance ממיר מילון לתוך אובייקט כדי שנוכל להשתמש באטריבוטים של המחלקה
+        print("Dish object after conversion:", dish)
+
+        exists = controller.dish_exists(
+            dish.name)  # מיצרים משתנה זמני שבתוכו מכניסים לפי אטריבוט של המחלקה את המשתנה (3
+
+        if exists:  # 2.1) if dish name already exists
+            return jsonify({
+                "message": f"dish {dish.name} is already exists"}), HTTP_CODE_INVALID_DATA
+        else:
+            result = controller.add_dish(dish)  # 3) add instance to database
+            print("Database insert result:", result)
+            if result:  # not בגלל שפונקציה מחזירה "נאל" אם הצליח להכניס לתוך בסיס נתונים
+                return jsonify(controller.dish_to_dict(dish)), HTTP_CODE_CREATED
+            return jsonify({"message": result}), HTTP_CODE_INVALID_DATA
+    except Exception as ex:
+        traceback.print_exc()
+        print(ex)
+        return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+
+@dish_bp.route("/api/dishes", methods=["GET"])
+def get_dishes():
+    """
+
+    """
+    try:
+        result = controller.get_dish_list()  # מחזיר רשימה (מערך) של אובייקטים
+        # dish_list = []                      # מייצר רשימה חדשה
+        # for dish in result:                 # לולאה על רשימת האובייקטים
+        #     dish_list.append(dish.to_dict())    # נמיר כל אובייקט למילון ונכניס לרשימה החדשה
+
+        dish_list = [dish.to_dict() for dish in result]
+        return jsonify(dish_list), HTTP_CODE_SUCCESS  # json נמיר את הרשימת המילון ל
+
+    except Exception as e:
+        traceback.print_exc()  # מציג פרטים מלאים על שגיאהs
+        print(e)
+        return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR

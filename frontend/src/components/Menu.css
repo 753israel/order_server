@@ -1,0 +1,7 @@
+.menu{
+    display: flex;
+    justify-content: space-around;
+    color: black;
+    font-style: italic;
+}
+

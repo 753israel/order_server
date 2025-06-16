@@ -1,0 +1,18 @@
+
+.carousel{
+    display: flex;
+    justify-content: center;
+}
+
+.carousel > img{
+    width: 80%;
+    border-radius: 50px;
+    height: 60vh;
+}
+
+.dish-details{
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+
+}

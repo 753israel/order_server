@@ -1,0 +1,13 @@
+.AddDailyMenu{
+
+}
+
+.AddDailyMenu > .selected-dishes{
+    height: 15vh;
+    overflow-y: auto;
+    list-style: none;
+}
+.AddDailyMenu > .row{
+    display: flex;
+    gap: 1rem;
+}

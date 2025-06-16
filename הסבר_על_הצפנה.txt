@@ -1,0 +1,98 @@
+ה
+כאשר המשתמש מקיש סיסמה בשדה הקלט <InputField> בתוך טופס ההרשמה או ההתחברות:
+<InputField
+    fieldId='password'
+    label='Password'
+    type='password'
+    placeholder="Enter your password"
+    value={user.password}
+    onChange={changeHandler}
+/>
+
+
+🔹 משמעות type="password" – הטקסט יישאר מוסתר ולא יוצגו תווים גלויים.
+🔹 בכל פעם שהמשתמש מקליד תו, changeHandler מופעל כדי לעדכן את הנתונים.
+
+2️⃣ שלב שני – שמירת הסיסמה ב-State (ללא הצפנה)
+הפונקציה changeHandler מקבלת את הערך שהמשתמש הקליד ושומרת אותו ב-state ללא הצפנה:
+const changeHandler = (event) => {
+    const value = event.target.value;
+    if (value.includes(" ")) {
+        setError('Space is not valid');
+        return;
+    }
+    setUser({ ...user, [event.target.id]: value }); // שמירת הסיסמה ללא הצפנה עד לשליחה
+};
+
+
+🔹 הפונקציה דואגת לא לשמור מיד את ההצפנה, אלא רק את הערך שהמשתמש מקליד.
+🔹 הסיסמה לא מוצפנת עדיין, כדי שהמשתמש יוכל לראות מה הוא מזין ולתקן אם צריך.
+
+3️⃣ שלב שלישי – הצפנת הסיסמה רק בעת שליחת טופס
+כאשר המשתמש לוחץ על "REGISTER" או "LOGIN", מתבצע תהליך ההצפנה בפונקציה submitHandler:
+const submitHandler = async (event) => {
+    event.preventDefault(); // מונעים שליחה אוטומטית
+
+    const hashedPassword = await hashPassword(user.password); // הצפנת הסיסמה
+
+    const secureUser = { ...user, password: hashedPassword }; // שמירת הגרסה המוצפנת לשליחה
+
+    const response = await call({ callbackApi: userApi.register, data: secureUser }); // שליחת הנתונים לשרת
+
+    if (response) {
+        setUser(initialEmploye); // איפוס הנתונים לאחר השליחה
+    }
+};
+
+
+🔹 לפני השליחה, הסיסמה מוצפנת ע"י hashPassword(user.password).
+🔹 המערכת מחליפה את הסיסמה הרגילה בערך מוצפן, כך שלא ניתן לדעת מה הסיסמה המקורית.
+🔹 השרת מקבל רק את הסיסמה המוצפנת, ולא את הערך הגלוי שהמשתמש הזין.
+
+4️⃣ שלב רביעי – איך עובדת ההצפנה (hashPassword)
+הפונקציה hashPassword הופכת את הסיסמה לקוד SHA-256 שלא ניתן לשחזר:
+async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(String(password));
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+
+🔹 שלבי ההצפנה בקצרה:
+✔ המרת הסיסמה לביטים באמצעות TextEncoder.
+✔ חישוב ה-Hash עם SHA-256 כך שהתוצאה תתקבל בערך ייחודי.
+✔ המרת הערך המוצפן למחרוזת באורך 64 תווים.
+✔ לא ניתן לשחזר את הסיסמה המקורית – רק לבדוק אם הערכים זהים.
+
+5️⃣ שלב חמישי – בדיקת סיסמה בזמן לוגין
+בזמן התחברות (loginHandler), המשתמש מזין סיסמה רגילה, והמערכת מוציאה ממנה ערך מוצפן כדי להשוות למסד הנתונים:
+const loginHandler = async (event) => {
+    event.preventDefault();
+
+    // הצפנת הסיסמה שהמשתמש הזין
+    const hashedPassword = await hashPassword(user.password);
+
+    // שליחת הנתונים עם סיסמה מוצפנת
+    const response = await call({ callbackApi: userApi.login, data: { email: user.email, password: hashedPassword } });
+
+    if (response) {
+        setUser({ email: '', password: '' });
+        navigate(response.role === 'cheff' ? '/add-dish' : '/add-order');
+    } else {
+        setError('Incorrect email or password');
+    }
+};
+
+
+🔹 המשתמש לא צריך להזין את הסיסמה המוצפנת – המערכת מוצפנת אותה לפני ההשוואה.
+🔹 בשרת, מבוצעת השוואה בין הערך המוצפן החדש לערך המוצפן ששמור – אם הם תואמים, המשתמש נכנס בהצלחה.
+
+💡 סיכום שלבי העבודה בקוד שלך
+✅ המשתמש מזין סיסמה רגילה – המערכת לא מצפינה אותה מיד, כדי שהוא יוכל להקליד בלי שורת תווים מוסתרים.
+✅ בעת שליחת טופס, הסיסמה עוברת הצפנה (hashPassword) – המערכת שולחת רק את הערך המוצפן.
+✅ בזמן לוגין, הסיסמה שמוזנת מוצפנת שוב – כך ניתן להשוות אותה לערך השמור במסד הנתונים.
+✅ אם הערך המוצפן תואם למה ששמור במסד הנתונים – המשתמש נכנס בהצלחה.
+💡 כך נשמרת אבטחת המידע בצורה מיטבית, והסיסמאות של המשתמשים אינן גלויות אפילו אם המערכת נפרצת.
+

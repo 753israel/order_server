@@ -1,0 +1,9 @@
+.dish-list{
+    display: flex
+}
+
+.dish-list > .full-list{
+
+    height: 75vh;
+    overflow-y: auto;
+}

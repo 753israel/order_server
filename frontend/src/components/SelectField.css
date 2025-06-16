@@ -1,0 +1,13 @@
+.select-field>label {
+    display: inline-block;
+    width: 12rem;
+    padding-right: 8px;
+}
+
+.select-field>select {
+    font-size: 1.3rem;
+    width:18rem;
+    padding: 12px;
+    border-radius: 5px;
+    border: 2px solid lightgray;
+}
