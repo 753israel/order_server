@@ -42,16 +42,16 @@ def generate_token(employee_id):
     return token
 
 def add_employee(employee: Employee):
-    try:
-        db.session.add(employee)
-        db.session.commit()
-        db.session.refresh(employee)
-        return employee
-    except Exception as ex:
-        db.session.rollback()
-        error = str(ex)
-        print(error)
-        return error
+    try: # חייב לכתוב ככה
+        db.session.add(employee) # רק מכין את האובייקט ל-commit, לא כותב בפועל ל-DB.
+        db.session.commit() # הוא הרגע שבו הנתונים נכתבים פיזית
+        db.session.refresh(employee)  # טוען מחדש את employee מהמסד כדי לוודא שהוא מעודכן (למשל, אם נוספה לו ID חדש אוטומטי)
+        return employee   # מחזיר את האובייקט (כבר כולל עדכונים שנשמרו)
+    except Exception as ex:   # אם תתרחש שגיאה במהלך try, היא תיתפס כאן בתוך המשתנה ex
+        db.session.rollback()   # מבטל את כל השינויים שלא נשמרו למסד (undo)
+        error = str(ex)   # ממיר את השגיאה למחרוזת כדי שנוכל להדפיס או להחזיר אותה
+        print(error)   # מדפיס את פרטי השגיאה לקונסול (עוזר להבין מה השתבש)
+        return error   # מחזיר את השגיאה כתשובה לפונקציה (אם אתה רוצה להעביר אותה הלאה)
 
 
 def get_employee(employee_id: str) -> Union[Employee, None]:

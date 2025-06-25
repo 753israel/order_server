@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 
 
 class Employee(db.Model):
-    __tablename__ = "employees"
+    __tablename__ = "employees" # שם הטבלה בדאטה ביס
     name = db.Column(db.String, nullable=False)
     employee_id = db.Column(db.String, primary_key=True)
     email = db.Column(db.String, unique=True, nullable=False)
@@ -12,7 +12,7 @@ class Employee(db.Model):
     role = db.Column(db.String, nullable=False)  # regular / cheff
     orders = relationship("Order", back_populates="employee")
 
-    def to_dict(self):
+    def to_dict(self): # פונקציה ששמה לי את כל המשתנים בצורת מילון עם מפתח
         employee_dict = {}
         employee_dict["name"] = self.name
         employee_dict["employee_id"] = self.employee_id
@@ -23,7 +23,7 @@ class Employee(db.Model):
         return employee_dict
 
     @staticmethod
-    def from_dict(employee_dict: dict):
+    def from_dict(employee_dict: dict): # מקבל אובייקט ומרכיב מימנו מילון
         name = employee_dict["name"]
         employee_id = employee_dict["employee_id"]
         email = employee_dict["email"]
