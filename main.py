@@ -4,6 +4,7 @@ from backend.routes.order_route import order_bp
 from backend.routes.employee_route import employee_bp
 from backend.routes.dish_route import dish_bp
 from backend.routes.dailyMenu_route import dailyMenu_bp
+from backend.routes.image_route import image_bp
 from backend.database import init, db
 from backend.models import employee, dish, order, dailymenu
 
@@ -22,7 +23,6 @@ app = Flask(__name__)
 CORS(app)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = f"postgresql://dima_db:12345@{database_ip}:5432/test_dima01"
-# app.config['SQLALCHEMY_DATABASE_URI'] = "postgresql://dima_db:12345@localhost:5432/test_dima01"
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 init(app)  # database אתחול החיבור ל
@@ -30,6 +30,7 @@ app.register_blueprint(employee_bp) #אומר לflask תשתמשי ב-employee r
 app.register_blueprint(order_bp)
 app.register_blueprint(dish_bp)
 app.register_blueprint(dailyMenu_bp)
+app.register_blueprint(image_bp)
 
 with app.app_context():
     # db.drop_all()  # מחק את כל הטבלאות

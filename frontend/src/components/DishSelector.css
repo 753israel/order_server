@@ -5,9 +5,9 @@
 }
 
 .carousel > img{
-    width: 80%;
+    width: 30vw;
     border-radius: 50px;
-    height: 60vh;
+    height: 50vh;
 }
 
 .dish-details{

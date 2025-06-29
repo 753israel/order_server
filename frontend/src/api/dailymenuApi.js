@@ -1,15 +1,17 @@
 import SERVER_API from "./serverAddress"
 
-const createDailymenu = async (dailymenu) => {
+const createDailymenu = async ({token, data}) => {
     return await fetch(`${SERVER_API}/api/dailymenus/`, {
         method: "POST",
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(dailymenu)
+        headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
+        body: JSON.stringify(data)
     })
 }
 
-const getDailyMenuBydate = async(date) =>{
-    return await fetch(`${SERVER_API}/api/dailymenus/duedate/${date}`)
+const getDailyMenuBydate = async({token, id}) =>{
+    return await fetch(`${SERVER_API}/api/dailymenus/duedate/${id}`, {
+        headers:{Authorization: `Bearer ${token}`}
+    })
 }
 const dailymenuApi = {
     createDailymenu,

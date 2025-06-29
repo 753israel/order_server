@@ -4,6 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from typing import Union
 
+dailyMenu_database = {}
+
 def add_dailyMenu(dailymenus):
     try:
         db.session.add(dailymenus)  # הוספה ל-session

@@ -6,17 +6,18 @@ const useApiStatus = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const call = async ({ callbackApi, id, data }) => {
+    const token = sessionStorage.getItem("token") // session storage קורא את הטוקן מה
     try {
       setIsLoading(true);
       let rawResponse
       if (data && id)
-        rawResponse = await callbackApi(id, data)
+        rawResponse = await callbackApi({token, id, data})
       else if (data && !id)
-        rawResponse = await callbackApi(data)
+        rawResponse = await callbackApi({token, data})
       else if(id)
-        rawResponse = await callbackApi(id)
+        rawResponse = await callbackApi({token, id})
       else
-        rawResponse = await callbackApi()
+        rawResponse = await callbackApi({token})
 
       // המרה של ג׳ייסון לאובייקט
       const responseBody = await rawResponse.json();
@@ -31,7 +32,7 @@ const useApiStatus = () => {
         setError("no permissions")
       } else if (rawResponse.status === 404) {
         // נציג הודעה שהעובד לא נמצא
-        setError("data not found")
+        setError(responseBody.message)
       } else {
         // אוי / באסה
         setError("there was an unknown error, please try again later")

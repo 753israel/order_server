@@ -9,16 +9,30 @@ import SERVER_API from "./serverAddress"
 //http://www.server.com:443/api/employees/id: PATCH
 //http://www.server.com:443/api/employees/id: GET
 //http://www.server.com:443/api/employees/id: DELETE
-const order = async (order) => {
+
+// const obj = {token:'1q2w3e', order:{...}}
+// order(obj)
+// destruction of object: const token = obj.token, const order = obj.order
+const order = async ({token, data}) => {
+    console.log(data);
+
     return await fetch(`${SERVER_API}/api/orders`, {
         method: "POST",
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(order)
+        headers:{'Content-Type':'application/json', Authorization: `Bearer ${token}`},
+        body: JSON.stringify(data)
     })
 }
 
+const ordersByEmployee = async ({token, id}) =>{
+    return fetch(`${SERVER_API}/api/orders/employees/${id}`, {
+        method: "GET",
+        headers:{Authorization: `Bearer ${token}`},
+    })
+}
 
 const orderApi = {
-    order
+    order,
+    ordersByEmployee
 }
 export default orderApi;
+

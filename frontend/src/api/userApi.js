@@ -1,4 +1,3 @@
-
 import SERVER_API from "./serverAddress"
 // GET - תן נתונים
 // POST - תוסיף נתון חדש
@@ -37,25 +36,25 @@ const getEmployee = async (employeeId) => {
 //http://www.server.com:443/api/employees/id: PATCH
 //http://www.server.com:443/api/employees/id: GET
 //http://www.server.com:443/api/employees/id: DELETE
-const register = async (employee) => {
+const register = async ({token, data}) => {
 
         console.log("🌍 Fetching API:", `${SERVER_API}/api/register`);
-        console.log("🔎 Sending employee:", employee); // בדיקה שהנתונים נשלחים נכון
+        console.log("🔎 Sending employee:", data); // בדיקה שהנתונים נשלחים נכון
 
         return await fetch(`${SERVER_API}/api/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(employee)
+            body: JSON.stringify(data)
         });
 };
 
 
 // named export
-const login = async (employee) => {
+const login = async ({token, data}) => {
     return await fetch(`${SERVER_API}/api/employees/login`, {
         method: "POST",
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(employee)
+        body: JSON.stringify(data)
     })
 }
 const userApi = {

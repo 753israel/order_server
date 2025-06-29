@@ -18,9 +18,9 @@ class Order(db.Model):
         order_dict = {}
         order_dict["order_id"] = self.order_id
         order_dict["employee_id"] = self.employee_id
-        order_dict["create_date"] = self.create_date
-        order_dict["due_date"] = self.due_date
-        order_dict["due_hour"] = self.due_hour
+        order_dict["create_date"] = str(self.create_date)
+        order_dict["due_date"] = str(self.due_date)
+        order_dict["due_hour"] = str(self.due_hour)
         order_dict["dish_id"] = self.dish_id
         order_dict["price"] = self.price
         return order_dict

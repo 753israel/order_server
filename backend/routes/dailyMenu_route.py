@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 import backend.controllers.dailyMenu_controller as controller
+from backend.middleware.auth import verify_token
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
@@ -12,6 +13,11 @@ HTTP_CODE_SERVER_ERROR = 500
 
 dailyMenu_bp = Blueprint("dailyMenu_bp", __name__, url_prefix="/api/dailymenus")
 
+@dailyMenu_bp.before_request
+def protect():
+    error = verify_token()
+    if error:
+        return error
 
 @dailyMenu_bp.route("/", methods=["POST"])
 def post_dailyMenus():
@@ -41,8 +47,9 @@ def get_dailymenu_by_date(date: str):
         if dailymenu:
             return jsonify(controller.dailymenus_to_dict(dailymenu)), HTTP_CODE_SUCCESS
         else:
-            return jsonify({"message": "dailymenu not found"}), HTTP_CODE_NOT_FOUND
+            return jsonify({"message": f"daily menu not found for {date}"}), HTTP_CODE_NOT_FOUND
     except Exception as ex:
         print('error', ex)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
 

@@ -1,0 +1,9 @@
+.add-order{
+    display: flex;
+    justify-content: space-around;
+}
+.add-order .fields{
+    display: flex;
+    flex-direction: column;
+    width: 25vw;
+}

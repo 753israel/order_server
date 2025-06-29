@@ -1,11 +1,15 @@
 from flask import Blueprint, jsonify, request
 import backend.controllers.order_controller as controller
+from backend.middleware.auth import verify_token
+import traceback
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
 HTTP_CODE_INVALID_DATA = 400
+HTTP_CODE_NOT_AUTHENTICATED = 401  # לא נעשה לוגין
+HTTP_CODE_FORBIDDEN = 403  # אין לך הרשאות
 HTTP_CODE_NOT_FOUND = 404
-HTTP_CODE_STATE_CONFLICT = 409
+HTTP_CODE_STATE_CONFLICT = 404
 HTTP_CODE_SERVER_ERROR = 500
 
 MAX_ORDERS_PER_HOUR = 100
@@ -13,7 +17,23 @@ MAX_ORDERS_PER_HOUR = 100
 # root url     http://127.0.0.1:8080
 # orders       url http://127.0.0.1:8080/api/orders
 
-order_bp = Blueprint("order_bp", __name__)
+order_bp = Blueprint("order_bp", __name__, url_prefix="/api/orders")
+
+
+@order_bp.before_request
+def protect():
+    error = verify_token()
+    if error:
+        return error
+
+
+# react fetch(/api/orders/employes/123)
+@order_bp.route("/employees/<employee_id>", methods=["GET"])
+def get_orders_by_employee(employee_id):
+    orders_by_employees = controller.get_orders_by_employee(employee_id)
+    if orders_by_employees:
+        return jsonify(orders_by_employees), HTTP_CODE_SUCCESS
+    return jsonify([]), HTTP_CODE_SUCCESS
 
 
 # path variable: employee_id = 2321
@@ -22,7 +42,7 @@ order_bp = Blueprint("order_bp", __name__)
 # value2 = request.args.get("num") #value2 = "12"
 #
 #
-@order_bp.route("/api/orders/", methods=["GET"])
+@order_bp.route("/", methods=["GET"])
 def get_orders_by_emoployee():
     """
         This function is activated when client sent HTTP GET with employee_id at the end of the url
@@ -55,7 +75,7 @@ def get_orders_by_emoployee():
 
 # querystring   http://127.0.0.1/api/orders/date?due_date=2025-03-23 "/api/orders/date/?"
 # path variable http://127.0.0.1/api/orders/date/2025-03-23  "/api/orders/date/<due_date>"
-@order_bp.route("/api/orders/date/<due_date>", methods=["GET"])
+@order_bp.route("/date/<due_date>", methods=["GET"])
 def get_orders_by_date(due_date):
     """
         This function is activated when client sent HTTP GET with due_date at the end of the url
@@ -77,7 +97,7 @@ def get_orders_by_date(due_date):
 
 # path variable: order_id = 1112
 # http://127.0.0.1:8080/api/orders/1112
-@order_bp.route("/api/orders/<order_id>", methods=["GET"])
+@order_bp.route("/<order_id>", methods=["GET"])
 def get_order(order_id):
     """
         This function is activated when client sent HTTP GET with order_id at the end of the url
@@ -99,7 +119,7 @@ def get_order(order_id):
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
-@order_bp.route("/api/orders", methods=["POST"])
+@order_bp.route("/", methods=["POST"])
 def create_order():
     """
         This function is activated when client sent HTTP POST with employee as JSON data
@@ -109,21 +129,26 @@ def create_order():
     try:
         order_dict = request.json
         order = controller.order_from_dict(order_dict)
-        # order_count = controller.count_orders_by_time(order.due_date, order.due_hour)
-        #
-        # if (order_count == MAX_ORDERS_PER_HOUR):
-        #     return jsonify({"message": "The selected time is overbooked"}), HTTP_CODE_STATE_CONFLICT
+
+        can_order = controller.can_order_by_time(order.due_date, order.due_hour)
+        print("can_order", can_order)
+        if not can_order:
+            return jsonify({"message": "time slot is full, please select a different time"}), HTTP_CODE_STATE_CONFLICT
+
         order = controller.add_order(order)
-        return jsonify(controller.order_to_dict(order)), HTTP_CODE_CREATED
+        if order:
+            order_response_dict = controller.order_to_dict(order)
+            print("order_response_dict", order_response_dict)
+            return jsonify(order_response_dict), HTTP_CODE_CREATED
+        return jsonify({"message": "error creating new order"}), HTTP_CODE_INVALID_DATA
     except Exception as db_error:
+        traceback.print_exc()
         print("Database insert error:", db_error)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
-
-
 # *********** פה ****************
-@order_bp.route("/api/orders/<order_id>", methods=["PUT"])
+@order_bp.route("<order_id>", methods=["PUT"])
 def update_order(order_id):
     """
         This function is activated when client sent HTTP PUT with employee as JSON data
@@ -139,7 +164,7 @@ def update_order(order_id):
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
-@order_bp.route("/api/orders/<order_id>", methods=["DELETE"])
+@order_bp.route("/<order_id>", methods=["DELETE"])
 def delete_order(order_id):
     """
         This function is activated when client sent HTTP DELETE with order_id at the end of the url

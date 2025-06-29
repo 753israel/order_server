@@ -1,16 +1,13 @@
 from flask import Blueprint, jsonify, request
 from backend.models.employee import Employee
 import backend.controllers.employee_controller as controller
+from backend.middleware.auth import generate_token,verify_token
+import traceback
 
+import os
 
-#  מחבר בין http לפיטון זה קובץ  (emplooyee_route.py)
-# סוגי בקשות HTTP נפוצים:
-# GET - משמש לקבלת מידע מהשרת (למשל, טעינת דף אינטרנט)
-# POST - משמש לשליחת נתונים חדשים לשרת (למשל, יצירת משתמש חדש)
-# PUT - משמש לעדכון משאב קיים על השרת (למשל, שינוי פרטי משתמש)
-# DELETE - משמש למחיקת משאב מהשרת (למשל, מחיקת חשבון משתמש)
-
-# דוגמה לשימוש בבקשות HTTP עם מודול requests:
+EMPLOYEE_CODE = os.getenv("EMPLOYEE_CODE")  # 1q2w3e
+CHEFF_CODE = os.getenv("CHEFF_CODE")  # 0o9i8u
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
@@ -26,8 +23,12 @@ HTTP_CODE_SERVER_ERROR = 500
 employee_bp = Blueprint("employee_bp", __name__)
 
 
-# path variable: employee_id = 2321
-# http://127.0.0.1:8080/api/employees/2321
+# @employee_bp.before_request
+# def protect():
+#     error = verify_token()
+#     if error:
+#         return error
+
 @employee_bp.route("/api/auth/current-user", methods=["GET"])
 def get_current_user():
     # כאן יש להחליף את השורה הבאה לפי שיטת האימות שלך
@@ -110,8 +111,17 @@ def get_employees():
 def register_employee():
     try:
         employee_dict = request.get_json()  # שימוש תקין בקריאת ה-JSON
+        code = employee_dict.get("code")
         # employee_id = employee_dict.get("employee_id")  # ✅ תיקון
         employee = controller.employee_from_dict(employee_dict)
+
+        # # אם המשתמש בחר בתפקיד טבח אבל קוד הטבח שגוי
+        # if employee.role == "cheff" and code != CHEFF_CODE:
+        #     return jsonify({"message": "invalid cheff code"}), HTTP_CODE_INVALID_DATA
+        # # אם המשתמש בחר בתפקיד עובד אבל קוד העובד שגוי
+        # if employee.role == "regular" and code != EMPLOYEE_CODE:
+        #     return jsonify({"message": "invalid employee code"}), HTTP_CODE_INVALID_DATA
+
         exists = controller.employee_exists(employee.employee_id, employee.email)
 
         print("🚀 Sending Response:", employee)  # בדיקה קריטית!
@@ -120,14 +130,15 @@ def register_employee():
 
         if exists:  # 2.1) if employee id already exists
             return jsonify({
-              "message": f"employee {employee.employee_id} or {employee.email} already exists"}), HTTP_CODE_INVALID_DATA
+                "message": f"employee {employee.employee_id} or {employee.email} already exists"}), HTTP_CODE_INVALID_DATA
         else:
             result = controller.add_employee(employee)  # 3) add instance to database
             print(result)
             if result:
                 print("🔍 Server Response:", {"message": "Registration successful"})  # בדיקה!
                 print("🚀 Sending Response result:", result)  # בדיקה קריטית!
-                return jsonify(controller.employee_to_dict(employee)), HTTP_CODE_CREATED,{"Content-Type": "application/json"}
+                return jsonify(controller.employee_to_dict(employee)), HTTP_CODE_CREATED, {
+                    "Content-Type": "application/json"}
             return jsonify({"message": result}), HTTP_CODE_INVALID_DATA
     except Exception as ex:
         print('error', ex)
@@ -147,7 +158,8 @@ def login_employee():
         email = auth_dict["email"]
         password = auth_dict["password"]
         employee = controller.login_employee(email, password)
-        token = controller.generate_token(employee.employee_id)  # יצירת טוקן עם ה-ID הנכון
+
+        token = generate_token(employee.employee_id)  # יצירת טוקן עם ה-ID הנכון
         print("🔑 Generated token:", token)  # בדיקה!
         if not employee:
             return jsonify({"message": "email or password are incorrect"}), HTTP_CODE_INVALID_DATA
@@ -155,6 +167,7 @@ def login_employee():
         return jsonify({"employee": controller.employee_to_dict(employee), "token": token}), HTTP_CODE_CREATED
     except Exception as ex:
         print(ex)
+        traceback.print_exc()
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 

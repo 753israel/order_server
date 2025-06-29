@@ -6,8 +6,8 @@
 
 .select-field>select {
     font-size: 1.3rem;
-    width:18rem;
     padding: 12px;
+    width: 18rem;
     border-radius: 5px;
     border: 2px solid lightgray;
 }
