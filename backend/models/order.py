@@ -1,3 +1,4 @@
+from datetime import datetime
 from sqlalchemy import Integer, ForeignKey
 from sqlalchemy.orm import relationship
 from backend.database import db
@@ -25,13 +26,27 @@ class Order(db.Model):
         order_dict["price"] = self.price
         return order_dict
 
-    @staticmethod
     def from_dict(order_dict: dict):
-        order_id = order_dict["order_id"]
+        order_id = order_dict.get("order_id")  # None ביצירה חדשה
+
         employee_id = order_dict["employee_id"]
-        create_date = order_dict["create_date"]
-        due_date = order_dict["due_date"]
-        due_hour = order_dict["due_hour"]
-        dish_id = order_dict["dish_id"]
-        price = order_dict["price"]
-        return Order(order_id=order_id, employee_id=employee_id, create_date=create_date, due_date=due_date, due_hour=due_hour, dish_id=dish_id, price=price)
+        create_date_str = order_dict["create_date"]
+        due_date_str = order_dict["due_date"]
+        due_hour_str = order_dict["due_hour"]
+
+        create_date = datetime.strptime(create_date_str, "%Y-%m-%d %H:%M:%S")
+        due_date = datetime.strptime(due_date_str, "%Y-%m-%d").date()
+        due_hour = datetime.strptime(due_hour_str, "%H:%M").time()
+
+        dish_id = int(order_dict["dish_id"])
+        price = float(order_dict["price"])
+
+        return Order(
+            order_id=order_id,
+            employee_id=employee_id,
+            create_date=create_date,
+            due_date=due_date,
+            due_hour=due_hour,
+            dish_id=dish_id,
+            price=price
+        )

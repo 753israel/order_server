@@ -20,7 +20,12 @@ database_ip = os.getenv("DATABASE_IP")
 
 # יוצר את פלאסק
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}}, supports_credentials=True)
+
+
+
+
+
 
 app.config['SQLALCHEMY_DATABASE_URI'] = f"postgresql://dima_db:12345@{database_ip}:5432/test_dima01"
 
@@ -35,9 +40,14 @@ app.register_blueprint(image_bp)
 with app.app_context():
     # db.drop_all()  # מחק את כל הטבלאות
     db.create_all()  # צור את כל הטבלאות
+with app.app_context():
+    # הדפסה של כל ה-routes
+    for rule in app.url_map.iter_rules():
+        print(f"{rule} -> methods: {rule.methods}")
+
 
 if __name__ == "__main__":
-    app.run(host=server_ip, port=server_port) # מריץ את flask
+    app.run(host=server_ip, port=server_port, debug=True) # מריץ את flask
     #app.run(host="0.0.0.0", port=5000)  # מריץ את פלאסק
     # app.run()    # מריץ את פלאסק
 

@@ -23,7 +23,7 @@ def add_order(order: Order) -> Order:
 
 def can_order_by_time(date, hour) -> int:
     statement = select(Order).where(Order.due_date == date, Order.due_hour == hour)
-    orders = db.session.execute(statement).scalars().all();
+    orders = db.session.execute(statement).scalars().all()
     print("can_order_by_time", ORDERS_PER_SLOT, len(orders))
     return ORDERS_PER_SLOT > len(orders)
 

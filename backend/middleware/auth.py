@@ -23,7 +23,7 @@ def generate_token(employee_id):
 
 def verify_token():
     if request.method == "OPTIONS":
-        return
+        return '', 204
     secret_key = os.getenv("SECRET_KEY")
     print("verify_token", "secret_key", repr(secret_key))
     # = authorization_header = "Bearer 346dhrq459r6q487d586h573wq"

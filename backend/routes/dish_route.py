@@ -6,6 +6,7 @@ import uuid
 import traceback
 import backend.controllers.dish_controller as controller
 from backend.middleware.auth import verify_token
+from backend.routes.image_route import IMAGES
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
@@ -17,8 +18,7 @@ HTTP_CODE_SERVER_ERROR = 500
 
 
 
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-IMAGES = os.path.join(BASE_DIR, 'images')
+
 
 #                                             מסלול קבוע
 dish_bp = Blueprint("dish_bp", __name__, url_prefix="/api/dishes")

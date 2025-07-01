@@ -20,6 +20,7 @@ MAX_ORDERS_PER_HOUR = 100
 order_bp = Blueprint("order_bp", __name__, url_prefix="/api/orders")
 
 
+
 @order_bp.before_request
 def protect():
     error = verify_token()
@@ -121,34 +122,36 @@ def get_order(order_id):
 
 @order_bp.route("/", methods=["POST"])
 def create_order():
-    """
-        This function is activated when client sent HTTP POST with employee as JSON data
-        request holds the JSON as dictionary
-        convert the dictionary into an Employee instance and save it to database
-    """
     try:
         order_dict = request.json
+        print("Received order_dict:", order_dict)
+
         order = controller.order_from_dict(order_dict)
+        print("Order instance created:", order)
 
         can_order = controller.can_order_by_time(order.due_date, order.due_hour)
-        print("can_order", can_order)
+        print("Can order:", can_order)
+
         if not can_order:
-            return jsonify({"message": "time slot is full, please select a different time"}), HTTP_CODE_STATE_CONFLICT
+            return jsonify({"message": "time slot is full"}), HTTP_CODE_STATE_CONFLICT
 
         order = controller.add_order(order)
         if order:
-            order_response_dict = controller.order_to_dict(order)
-            print("order_response_dict", order_response_dict)
-            return jsonify(order_response_dict), HTTP_CODE_CREATED
+            print("Order successfully added:", order)
+            return jsonify(controller.order_to_dict(order)), HTTP_CODE_CREATED
+
         return jsonify({"message": "error creating new order"}), HTTP_CODE_INVALID_DATA
-    except Exception as db_error:
+
+    except Exception as ex:
+        import traceback
         traceback.print_exc()
-        print("Database insert error:", db_error)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
+
+
 # *********** פה ****************
-@order_bp.route("<order_id>", methods=["PUT"])
+@order_bp.route("/<order_id>", methods=["PUT"])
 def update_order(order_id):
     """
         This function is activated when client sent HTTP PUT with employee as JSON data
