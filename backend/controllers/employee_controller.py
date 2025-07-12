@@ -4,7 +4,7 @@ from sqlalchemy import select, or_
 from typing import Union
 
 employee_database = {}
-
+#הוספה של עובד
 def add_employee(employee: Employee):
     try:
         db.session.add(employee)
@@ -18,7 +18,7 @@ def add_employee(employee: Employee):
         return error
 
 
-
+# בודק אם העובד קיים או לא לפי id ו email
 def employee_exists(employee_id: str, email: str) -> bool:
     try:
         statement = select(Employee).where(or_(Employee.employee_id == employee_id, Employee.email == email))
@@ -31,7 +31,7 @@ def employee_exists(employee_id: str, email: str) -> bool:
         print(ex)
         return True
 
-
+# כניסה של עובד לפי id ו email
 def login_employee(email: str, password: str) -> Employee:
     try:
         statement = select(Employee).where(Employee.email == email, Employee.password == password)

@@ -1,12 +1,10 @@
 from flask import Blueprint, jsonify, request, send_from_directory
-from backend.models.dish import Dish
+from backend.middleware.auth import verify_token
 from werkzeug.utils import secure_filename
 import os
 import uuid
 import traceback
 import backend.controllers.dish_controller as controller
-from backend.middleware.auth import verify_token
-from backend.routes.image_route import IMAGES
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
@@ -17,21 +15,23 @@ HTTP_CODE_NOT_FOUND = 404
 HTTP_CODE_SERVER_ERROR = 500
 
 
-
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+IMAGES = os.path.join(BASE_DIR, 'images')
 
 
 #                                             מסלול קבוע
-dish_bp = Blueprint("dish_bp", __name__, url_prefix="/api/dishes")
+dishes_bp = Blueprint("dishes_bp", __name__, url_prefix="/api/dishes")
 
-@dish_bp.before_request
+
+@dishes_bp.before_request
 def protect():
     error = verify_token()
     if error:
         return error
 
 
-#              המשך המסלול הקבוע
-@dish_bp.route("/", methods=["POST"])
+
+@dishes_bp.route("/", methods=["POST"])
 def post_dish():
     """
         Create a new dish
@@ -47,6 +47,7 @@ def post_dish():
         dish_dict = request.form.to_dict()  # 1) get multipart as dictionary מקבל את זה בתור מילון
         image = request.files.get('image')
         print("Image object:", image)
+
 
         # image = request.files["image"]
         if image is None or image.filename.strip() == "":
@@ -97,7 +98,7 @@ def post_dish():
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
-@dish_bp.route("/", methods=["GET"])
+@dishes_bp.route("/", methods=["GET"])
 def get_dishes():
     """
 
@@ -115,5 +116,3 @@ def get_dishes():
         traceback.print_exc()  # מציג פרטים מלאים על שגיאהs
         print(e)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
-
-

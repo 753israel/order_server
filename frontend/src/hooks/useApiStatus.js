@@ -29,7 +29,7 @@ const useApiStatus = () => {
         setError(responseBody.message)
       } else if (rawResponse.status === 403) {
         // נציג הודעה שהעובד לא נמצא
-        setError("no permissions")
+        setError(responseBody.message || "no permissions")
       } else if (rawResponse.status === 404) {
         // נציג הודעה שהעובד לא נמצא
         setError(responseBody.message)

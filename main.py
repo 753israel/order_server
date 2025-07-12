@@ -2,7 +2,7 @@ from flask import Flask, send_from_directory
 from flask_cors import CORS
 from backend.routes.order_route import order_bp
 from backend.routes.employee_route import employee_bp
-from backend.routes.dish_route import dish_bp
+from backend.routes.dish_route import dishes_bp
 from backend.routes.dailyMenu_route import dailyMenu_bp
 from backend.routes.image_route import image_bp
 from backend.database import init, db
@@ -33,7 +33,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 init(app)  # database אתחול החיבור ל
 app.register_blueprint(employee_bp) #אומר לflask תשתמשי ב-employee route
 app.register_blueprint(order_bp)
-app.register_blueprint(dish_bp)
+app.register_blueprint(dishes_bp)
 app.register_blueprint(dailyMenu_bp)
 app.register_blueprint(image_bp)
 

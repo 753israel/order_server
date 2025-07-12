@@ -8,6 +8,7 @@ dish_database = {}
 
 def add_dish(dish):
     try:
+
         db.session.add(dish)  # מוסיף את המנה למסד הנתונים
         db.session.commit()  # מאשר את הפעולה ושומר את המנה
         db.session.refresh(dish)  # מעדכן את האובייקט עם הנתונים החדשים

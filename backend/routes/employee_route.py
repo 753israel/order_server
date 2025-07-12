@@ -3,7 +3,6 @@ from backend.models.employee import Employee
 import backend.controllers.employee_controller as controller
 from backend.middleware.auth import generate_token,verify_token
 import traceback
-
 import os
 
 EMPLOYEE_CODE = os.getenv("EMPLOYEE_CODE")  # 1q2w3e
@@ -114,7 +113,7 @@ def register_employee():
         code = employee_dict.get("code")
         # employee_id = employee_dict.get("employee_id")  # ✅ תיקון
         employee = controller.employee_from_dict(employee_dict)
-
+        
         # # אם המשתמש בחר בתפקיד טבח אבל קוד הטבח שגוי
         # if employee.role == "cheff" and code != CHEFF_CODE:
         #     return jsonify({"message": "invalid cheff code"}), HTTP_CODE_INVALID_DATA
@@ -158,12 +157,11 @@ def login_employee():
         email = auth_dict["email"]
         password = auth_dict["password"]
         employee = controller.login_employee(email, password)
-
-        token = generate_token(employee.employee_id)  # יצירת טוקן עם ה-ID הנכון
-        print("🔑 Generated token:", token)  # בדיקה!
         if not employee:
             return jsonify({"message": "email or password are incorrect"}), HTTP_CODE_INVALID_DATA
 
+        token = generate_token(employee.employee_id)  # יצירת טוקן עם ה-ID הנכון
+        print("🔑 Generated token:", token)  # בדיקה!
         return jsonify({"employee": controller.employee_to_dict(employee), "token": token}), HTTP_CODE_CREATED
     except Exception as ex:
         print(ex)

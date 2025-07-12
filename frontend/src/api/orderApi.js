@@ -24,16 +24,34 @@ import SERVER_API from "./serverAddress"
 }
 
 
-const ordersByEmployee = async ({token, id}) =>{
-    return fetch(`${SERVER_API}/api/orders/employees/${id}/`, {
+const ordersByEmployee = async ({ token, id }) => {
+   //  שולח בקשת GET לשרת עם Authorization //
+    return await fetch(`${SERVER_API}/api/orders/employees/${id}`, {
         method: "GET",
-        headers:{Authorization: `Bearer ${token}`},
+        headers: { Authorization: `Bearer ${token}` },
     })
 }
 
+const deleteOrder = async ({ token, id }) => {
+    return await fetch(`${SERVER_API}/api/orders/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+    })
+}
+
+const ordersByDate = async ({ token, id }) => {
+    // שולח בקשת GET לשרת עם Authorization
+    return await fetch(`${SERVER_API}/api/orders/date/${id}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` },
+    })
+}
+
+
 const orderApi = {
     order,
-    ordersByEmployee
+    ordersByEmployee,
+    deleteOrder,
+    ordersByDate
 }
 export default orderApi;
-

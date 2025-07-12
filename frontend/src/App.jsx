@@ -6,6 +6,8 @@ import Menu from './components/Menu'
 import Home from './pages/Home'
 import AddDish from './pages/AddDish'
 import DishList from './pages/DishList'
+import OrdersByEmployee from './pages/OrdersByEmployee'
+import OrdersByDate from './pages/OrdersByDate'
 import './App.css'
 import './pages/Home.css'
 
@@ -30,6 +32,7 @@ function App() {
       <Routes>
         <Route path='/login' element={<Login/>}/>
         <Route path='/register' element={<Register/>}/>
+        <Route path='/orders_by_employee' element={<OrdersByEmployee/>}/>
         <Route path='/add-dish' element={<AddDish/>}/>
         <Route path='/add-daily-menu' element={<AddDailyMenu dishList={dishArr}/>}/>
         <Route path='/dish-list' element={<DishList/>}/>
@@ -38,6 +41,7 @@ function App() {
         {/* dishArr עם הערך של המערך */}
         <Route path='/add-order' element={<AddOrder dishList={dishArr}/>}/>
         <Route path='/' element={<Home/>}/>
+        <Route path='/orders-by_date' element={<OrdersByDate/>}/>
       </Routes>
     </div>
   )

@@ -12,6 +12,8 @@ function Menu() {
             <Link to="/add-daily-menu">ADD DAILY MENU</Link>
             <Link to="/dish-list">DISH LIST</Link>
             <Link to="/add-order">ADD ORDER</Link>
+            <Link to="/orders-by_date">ORDERS BY DATE</Link>
+            <Link to="/orders_by_employee">MY ORDERS</Link>
         </div>
     )
 }
