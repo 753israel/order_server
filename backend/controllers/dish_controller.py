@@ -40,10 +40,10 @@ def get_dish_list() -> list[Dish]:
     return dish_list
 
 
-# def get_dish(dish_id: str) -> Dish | None:
-#     if dish_id in dish_database:
-#         return dish_database[dish_id]
-#     return None
+def get_dish(dish_id: str) -> Dish:
+    statement = select(Dish).where(Dish.dish_id == dish_id)
+    dish = db.session.execute(statement).scalar_one()
+    return dish
 
 def dish_from_dict(dish_dict: dict) -> Dish:
     return Dish.from_dict(dish_dict)

@@ -1,18 +1,25 @@
 from operator import truediv
+
 from backend.models.order import Order
+from backend.models.dish import Dish
 from backend.database import db
-from sqlalchemy import select, or_,func
+from sqlalchemy import select, or_, func
 from sqlalchemy.orm import selectinload
 from datetime import date, timedelta
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv()  # טוען משתני סביבה מהקובץ .env
+
 
 ORDERS_PER_SLOT = int(os.getenv("ORDERS_PER_SLOT"))
+print("ORDERS_PER_SLOT:", os.getenv("ORDERS_PER_SLOT"))
+print("ORDERS_PER_SLOT:", ORDERS_PER_SLOT)
+
+# ORDERS_PER_SLOT = int(os.getenv("ORDERS_PER_SLOT", "5"))  # 5 הוא ערך ברירת מחדל
 
 
-# add new order הזמנה חדשה
+# add new order
 def add_order(order: Order) -> Order:
     try:
         db.session.add(order)
@@ -25,13 +32,12 @@ def add_order(order: Order) -> Order:
         print(error)
         return error
 
-# הזמנה לפי שעה ותאריך
+
 def can_order_by_time(date, hour) -> int:
     statement = select(Order).where(Order.due_date == date, Order.due_hour == hour)
     orders = db.session.execute(statement).scalars().all()
     print("can_order_by_time", ORDERS_PER_SLOT, len(orders))
     return ORDERS_PER_SLOT > len(orders)
-
 
 def get_orders_by_employee(employee_id):
     statement = select(Order).where(Order.employee_id == employee_id).options(selectinload(Order.dish))
@@ -39,13 +45,50 @@ def get_orders_by_employee(employee_id):
     print(orders)
     return orders
 
+
+# def dishes_per_day(date):
+#     # aggregation - קיבוץ
+#     #     SQL    SELECT dish.name, count(dish_id) as dish_count FROM public.orders
+#     #            inner join order on order.dish_id = dish.dish_id
+#     #            where due_date = '2025-06-28'
+#     #            group by dish_id
+#     statement = select(Dish, func.count(Order.order_id).label('dish_count'))\
+#         .join(Order, Order.dish_id == Dish.dish_id)\
+#         .where(Order.due_date == date)\
+#         .group_by(Dish.dish_id)
+#     orders_per_day = db.session.execute(statement).fetchall()
+#     print('orders_per_day', orders_per_day)
+#     return orders_per_day
+
+
 def dishes_per_day(date):
-    # aggregation - קיבוץ
-    #     SQL    SELECT dish_id, count(dish_id) as dish_count FROM public.orders     where due_date = '2025-06-28'  group by dish_id
-    statement = select(Order.dish_id, func.count(Order.dish_id).label('dish_count')).where(Order.due_date == date).group_by(Order.dish_id)
-    orders_per_day = db.session.execute(statement).fetchall()
-    print('orders_per_day', orders_per_day)
-    return orders_per_day
+    # ⚙️ מייצרים שאילתה שבוחרת מזהה מנה וכמות מופעים שלה באותו יום
+    statement = (
+        select(Order.dish_id, func.count(Order.dish_id).label('dish_count'))  # ← סופרים כמה הזמנות לכל מנה
+        .where(Order.due_date == date)                                        # ← מסננים לפי תאריך יעד
+        .group_by(Order.dish_id)                                              # ← מקבצים לפי מזהה מנה
+    )
+
+    # 🔎 מריצים את השאילתה במסד הנתונים ומחזירים את כל התוצאות
+    rows = db.session.execute(statement).fetchall()
+
+    # 📦 יוצרים רשימה חדשה שתכיל את התוצאות המעובדות
+    result = []
+
+    # 🔄 עבור כל שורה בתוצאות (מנה וכמות), שולפים את המנה המלאה
+    for row in rows:
+        dish = db.session.get(Dish, row.dish_id)  # ← שולפים את רשומת המנה מהטבלה dishes לפי ID
+
+        if dish:  # ✅ אם נמצאה מנה, מוסיפים אותה לרשימת התוצאות
+            result.append({
+                "dish": dish.to_dict(),          # ← המרה של האובייקט למילון JSON להעברה ל־React
+                "dish_count": row.dish_count     # ← כמות ההזמנות למנה זו
+            })
+
+    # 🔚 מחזירים את הרשימה עם כל המנות שהוזמנו ביום הנתון
+    return result
+
+
 
 # delete existing order
 def delete_order(order_id: str) -> bool:
@@ -60,8 +103,6 @@ def delete_order(order_id: str) -> bool:
     db.session.delete(order)
     db.session.commit()
     return True
-
-
 
 
 
@@ -141,6 +182,7 @@ def delete_order(order_id: str) -> bool:
 #             order_list.pop(index)
 #             return True
 #     return False
+
 
 def order_from_dict(order_dict: dict):
     return Order.from_dict(order_dict)

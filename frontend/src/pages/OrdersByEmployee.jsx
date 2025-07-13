@@ -1,17 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import orderApi from "../api/orderApi";
+import AuthContext from "../context/AuthContext";
 import useApiStatus from "../hooks/useApiStatus";
 import OrderItem from '../components/OrderItem'
 import Spinner from '../components/Spinner'
 import '../components/OrderItem.css'
 
 function OrdersByEmployee() {
+    const context = useContext(AuthContext)
     const { call, error, setError, isLoading, message, setMessage } = useApiStatus();
     const [orders, setOrders] = useState([]);
 
     const loadOrders = async () => {
-        const employeeJson = sessionStorage.getItem("employee");
-        const employee = JSON.parse(employeeJson);
+        const employee = context.getEmployee();
 
         const orders = await call({ callbackApi: orderApi.ordersByEmployee, id: employee.employee_id });
         setOrders(orders);
@@ -48,6 +49,7 @@ function OrdersByEmployee() {
                     <thead>
                         <tr>
                             <th>שם מנה</th>
+                            <th>תמונה</th>
                             <th>תאריך יצירה</th>
                             <th>תאריך יעד</th>
                             <th>שעת יעד</th>

@@ -4,4 +4,24 @@
     color: black;
     font-style: italic;
 }
+.menu span {
+  font-weight: 500;
+  color: gold;
+  text-decoration: inherit;
+  cursor: pointer;
+}
+
+.menu span:hover {
+  color: #535bf2;
+}
+.menu a {
+  font-weight: 500;
+  color: gold;
+  text-decoration: inherit;
+  cursor: pointer;
+}
+
+.menu a:hover {
+  color: #535bf2;
+}
 

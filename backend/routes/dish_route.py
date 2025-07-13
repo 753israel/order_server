@@ -116,3 +116,16 @@ def get_dishes():
         traceback.print_exc()  # מציג פרטים מלאים על שגיאהs
         print(e)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+@dishes_bp.route("/<dish_id>", methods=["GET"])
+def get_dish(dish_id: int):
+    try:
+        print("dish_id", dish_id)
+        dish = controller.get_dish(dish_id)
+        if dish:
+            return jsonify(controller.dish_to_dict(dish)), HTTP_CODE_SUCCESS
+        else:
+            return jsonify({"message": f"dish id {dish_id} not found"}), HTTP_CODE_NOT_FOUND
+    except Exception as ex:
+        print('error', ex)
+        return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR

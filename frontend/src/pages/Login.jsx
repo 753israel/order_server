@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AuthContext from '../context/AuthContext';
 import InputField from '../components/InputField';
 import userApi from '../api/userApi';
 import useApiStatus from '../hooks/useApiStatus';
@@ -7,6 +8,7 @@ import Spinner from '../components/Spinner';
 
 // פונקציה להצפנת הסיסמה (SHA-256)
 async function hashPassword(password) {
+
     const encoder = new TextEncoder();
     const data = encoder.encode(String(password)); // המרה למחרוזת
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -15,6 +17,7 @@ async function hashPassword(password) {
 }
 
 function Login() {
+    const context = useContext(AuthContext)
     const navigate = useNavigate();
     const { call, error, setError, isLoading } = useApiStatus();
     const [user, setUser] = useState({ email: '', password: '' });
@@ -42,7 +45,8 @@ function Login() {
             // key      value
             // token : 4d4y784rty74f7r4f0r78w
             sessionStorage.setItem("token", response.token)
-            sessionStorage.setItem("employee", JSON.stringify(response.employee))
+            context.login(response.employee)
+
             console.log("response from login", response);
 
             setUser({ email: '', password: '' });

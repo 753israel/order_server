@@ -5,6 +5,8 @@ import traceback
 from backend.models.order import Order
 from backend.database import db
 
+
+
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
 HTTP_CODE_INVALID_DATA = 400
@@ -14,18 +16,20 @@ HTTP_CODE_NOT_FOUND = 404
 HTTP_CODE_STATE_CONFLICT = 404
 HTTP_CODE_SERVER_ERROR = 500
 
-MAX_ORDERS_PER_HOUR = 120
+MAX_ORDERS_PER_HOUR = 100
 
 # root url     http://127.0.0.1:8080
 # orders       url http://127.0.0.1:8080/api/orders
 
 order_bp = Blueprint("order_bp", __name__, url_prefix="/api/orders")
 
+
 @order_bp.before_request
 def protect():
     error = verify_token()
     if error:
         return error
+
 
 # react fetch(/api/orders/employes/123)
 @order_bp.route("/employees/<employee_id>", methods=["GET"])
@@ -39,17 +43,25 @@ def get_orders_by_employee(employee_id):
         return jsonify(orders), HTTP_CODE_SUCCESS
     return jsonify([]), HTTP_CODE_SUCCESS
 
+# @order_bp.route("/date/<date>", methods=['GET'])
+# def get_orders_by_date(date):
+#     try:
+#         orders = controller.dishes_per_day(date)
+#         if orders:
+#             order_list = [{'dish_id':item.dish_id, 'dish_count':item.dish_count} for item in orders]
+#             print(order_list)
+#             return jsonify(order_list), HTTP_CODE_SUCCESS
+#         return jsonify([]), HTTP_CODE_SUCCESS
+#     except ValueError as ve:
+#         return jsonify({'error': str(ve)}), HTTP_CODE_FORBIDDEN  # ← מחזירים את ההודעה לטיפול בדפדפן
+
 @order_bp.route("/date/<date>", methods=['GET'])
 def get_orders_by_date(date):
     try:
         orders = controller.dishes_per_day(date)
-        if orders:
-            order_list = [{'dish_id':item.dish_id, 'dish_count':item.dish_count} for item in orders]
-            print(order_list)
-            return jsonify(order_list), HTTP_CODE_SUCCESS
-        return jsonify([]), HTTP_CODE_SUCCESS
+        return jsonify(orders), HTTP_CODE_SUCCESS
     except ValueError as ve:
-        return jsonify({'error': str(ve)}), HTTP_CODE_FORBIDDEN  # ← מחזירים את ההודעה לטיפול בדפדפן
+        return jsonify({'error': str(ve)}), HTTP_CODE_FORBIDDEN
 
 # 🗑️ מחיקת הזמנה לפי מזהה
 @order_bp.route("/<int:order_id>", methods=['DELETE'])
@@ -58,15 +70,15 @@ def delete_order(order_id):
         order = controller.delete_order(order_id)
 
         if not order:
-            return jsonify({'error': 'ההזמנה לא נמצאה'}), 404
+            return jsonify({'error': 'ההזמנה לא נמצאה'}), HTTP_CODE_NOT_FOUND
 
-        return jsonify({'message': 'ההזמנה נמחקה בהצלחה'}), 200
+        return jsonify({'message': 'ההזמנה נמחקה בהצלחה'}), HTTP_CODE_SUCCESS
     except ValueError as ve:
-        return jsonify({'error': str(ve)}), 403  # ← מחזירים את ההודעה לטיפול בדפדפן
+        return jsonify({'error': str(ve)}), HTTP_CODE_FORBIDDEN  # ← מחזירים את ההודעה לטיפול בדפדפן
 
     except Exception as e:
         print(f"❌ שגיאת מחיקה: {e}")
-        return jsonify({'error': 'שגיאה במחיקת ההזמנה'}), 500
+        return jsonify({'error': 'שגיאה במחיקת ההזמנה'}), HTTP_CODE_SERVER_ERROR
 
 
 # path variable: employee_id = 2321
@@ -108,6 +120,26 @@ def get_orders_by_emoployee():
 
 # querystring   http://127.0.0.1/api/orders/date?due_date=2025-03-23 "/api/orders/date/?"
 # path variable http://127.0.0.1/api/orders/date/2025-03-23  "/api/orders/date/<due_date>"
+# @order_bp.route("/date/<due_date>", methods=["GET"])
+# def get_orders_by_date(due_date):
+#     """
+#         This function is activated when client sent HTTP GET with due_date at the end of the url
+#         1) get the due_date parameter
+#         2) get the orders with that due_date from the controller
+#         3.1) if the order exists (not None), convert it to JSON and send it
+#         3.2) if the order does NOT exist, convert a dictionary (with a message) to JSON and send it
+#     """
+#     try:
+#         if not due_date or len(due_date) != 10:
+#             return jsonify({"message": f"missing or invalid due date"}), HTTP_CODE_INVALID_DATA
+#         else:
+#             order_list = controller.get_orders_by_date(due_date)
+#             return jsonify(order_list), HTTP_CODE_SUCCESS
+
+#     except:
+#         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+
 # path variable: order_id = 1112
 # http://127.0.0.1:8080/api/orders/1112
 # @order_bp.route("/employees/<employee_id>", methods=["GET"])

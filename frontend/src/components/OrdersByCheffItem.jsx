@@ -1,10 +1,26 @@
 import './OrdersByCheffItem.css'
+import SERVER_API from "../api/serverAddress"
+function OrdersByCheffItem({ dish, quantity }) {
+  if (!dish) {
+    return (
+      <tr>
+        <td colSpan="4">❌ מנה לא זמינה</td>
+      </tr>
+    );
+  }
 
-function OrdersByCheffItem({ order }) {
   return (
     <tr>
-      <td>{order.dish_id}</td>
-      <td>{order.dish_count}</td>
+      <td>{dish.name}</td>
+      <td>{dish.description}</td>
+      <td>
+        <img
+          src={`${SERVER_API}/images/${dish.image}`}
+          alt={dish.name}
+          style={{ width: '60px', height: '60px', objectFit: 'cover' }}
+        />
+      </td>
+      <td>{quantity}</td>
     </tr>
   );
 }

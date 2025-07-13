@@ -14,9 +14,17 @@ const getDishes = async ({token}) => {
         headers:{Authorization: `Bearer ${token}`},
     })
 }
+const getDishById = async ({token, id}) => {
+    return await fetch(`${SERVER_API}/api/dishes/${id}`, {
+        method: "GET",
+        headers:{Authorization: `Bearer ${token}`},
+    })
+}
+
 const dishApi = {
     createDish,
-    getDishes
+    getDishes,
+    getDishById
 }
 
 export default dishApi
