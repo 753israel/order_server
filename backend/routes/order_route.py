@@ -30,7 +30,7 @@ def protect():
     if error:
         return error
 
-
+# הזמנות לפי מספר עובד
 # react fetch(/api/orders/employes/123)
 @order_bp.route("/employees/<employee_id>", methods=["GET"])
 def get_orders_by_employee(employee_id):
@@ -85,8 +85,8 @@ def delete_order(order_id):
 # http://127.0.0.1:8080/api/orders/?employee_id=2321&create_date=2025-03-18
 # value1 = request.args.get("q") #value1 = "s"
 # value2 = request.args.get("num") #value2 = "12"
-#
-#
+
+
 @order_bp.route("/", methods=["GET"])
 def get_orders_by_emoployee():
     """
@@ -117,51 +117,6 @@ def get_orders_by_emoployee():
     except:
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
-
-# querystring   http://127.0.0.1/api/orders/date?due_date=2025-03-23 "/api/orders/date/?"
-# path variable http://127.0.0.1/api/orders/date/2025-03-23  "/api/orders/date/<due_date>"
-# @order_bp.route("/date/<due_date>", methods=["GET"])
-# def get_orders_by_date(due_date):
-#     """
-#         This function is activated when client sent HTTP GET with due_date at the end of the url
-#         1) get the due_date parameter
-#         2) get the orders with that due_date from the controller
-#         3.1) if the order exists (not None), convert it to JSON and send it
-#         3.2) if the order does NOT exist, convert a dictionary (with a message) to JSON and send it
-#     """
-#     try:
-#         if not due_date or len(due_date) != 10:
-#             return jsonify({"message": f"missing or invalid due date"}), HTTP_CODE_INVALID_DATA
-#         else:
-#             order_list = controller.get_orders_by_date(due_date)
-#             return jsonify(order_list), HTTP_CODE_SUCCESS
-
-#     except:
-#         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
-
-
-# path variable: order_id = 1112
-# http://127.0.0.1:8080/api/orders/1112
-# @order_bp.route("/employees/<employee_id>", methods=["GET"])
-# def get_order(employee_id):
-#     """
-#         This function is activated when client sent HTTP GET with order_id at the end of the url
-#         1) get the order_id parameter
-#         2) get the order instance from the controller
-#         3.1) if the order exists (not None), convert it to JSON and send it
-#         3.2) if the order does NOT exist, convert a dictionary (with a message) to JSON and send it
-#
-#     """
-#     try:
-#         order = controller.get_orders_by_employee(employee_id)
-#         # order.to_dict() אפשר להשתמש ב
-#         # controller.order_to_dict(order) או ב
-#         if order:
-#             return jsonify(order.to_dict()), HTTP_CODE_SUCCESS
-#         else:
-#             return jsonify({"message": f"employee {order} not found"}), HTTP_CODE_NOT_FOUND
-#     except:
-#         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
 @order_bp.route("/", methods=["POST"])
@@ -223,4 +178,49 @@ def update_order(order_id):
 #             return jsonify({"message": f"order_id  {order_id} not found"}), HTTP_CODE_NOT_FOUND
 #     except:
 #
+#         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+# querystring   http://127.0.0.1/api/orders/date?due_date=2025-03-23 "/api/orders/date/?"
+# path variable http://127.0.0.1/api/orders/date/2025-03-23  "/api/orders/date/<due_date>"
+# @order_bp.route("/date/<due_date>", methods=["GET"])
+# def get_orders_by_date(due_date):
+#     """
+#         This function is activated when client sent HTTP GET with due_date at the end of the url
+#         1) get the due_date parameter
+#         2) get the orders with that due_date from the controller
+#         3.1) if the order exists (not None), convert it to JSON and send it
+#         3.2) if the order does NOT exist, convert a dictionary (with a message) to JSON and send it
+#     """
+#     try:
+#         if not due_date or len(due_date) != 10:
+#             return jsonify({"message": f"missing or invalid due date"}), HTTP_CODE_INVALID_DATA
+#         else:
+#             order_list = controller.get_orders_by_date(due_date)
+#             return jsonify(order_list), HTTP_CODE_SUCCESS
+
+#     except:
+#         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+
+# path variable: order_id = 1112
+# http://127.0.0.1:8080/api/orders/1112
+# @order_bp.route("/employees/<employee_id>", methods=["GET"])
+# def get_order(employee_id):
+#     """
+#         This function is activated when client sent HTTP GET with order_id at the end of the url
+#         1) get the order_id parameter
+#         2) get the order instance from the controller
+#         3.1) if the order exists (not None), convert it to JSON and send it
+#         3.2) if the order does NOT exist, convert a dictionary (with a message) to JSON and send it
+#
+#     """
+#     try:
+#         order = controller.get_orders_by_employee(employee_id)
+#         # order.to_dict() אפשר להשתמש ב
+#         # controller.order_to_dict(order) או ב
+#         if order:
+#             return jsonify(order.to_dict()), HTTP_CODE_SUCCESS
+#         else:
+#             return jsonify({"message": f"employee {order} not found"}), HTTP_CODE_NOT_FOUND
+#     except:
 #         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR

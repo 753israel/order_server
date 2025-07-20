@@ -13,9 +13,15 @@ const getDailyMenuBydate = async({token, id}) =>{
         headers:{Authorization: `Bearer ${token}`}
     })
 }
+const getAllDailyMenu = async({token}) =>{
+    return await fetch(`${SERVER_API}/api/dailymenus/`, {
+        headers:{Authorization: `Bearer ${token}`}
+    })
+}
 const dailymenuApi = {
     createDailymenu,
-    getDailyMenuBydate
+    getDailyMenuBydate,
+     getAllDailyMenu
 }
 
 export default dailymenuApi

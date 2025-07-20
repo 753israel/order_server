@@ -1,4 +1,5 @@
 from backend.models.dish import Dish
+from backend.models.order import Order
 from backend.database import db
 from sqlalchemy import select, or_
 from typing import Union
@@ -20,22 +21,50 @@ def add_dish(dish):
         return error_message
 
 
-def dish_exists(name: str) -> bool:
+def update_dish(dish: Dish):
+    try:
+        # 🧠 שולפים את המנה הקיימת לפי מזהה
+        existing_dish = db.session.get(Dish, dish.dish_id)
+        if not existing_dish:
+            return {"error" :f"⚠️ מנה עם dish_id={dish.dish_id} לא נמצאה"}
+
+        # ❌ בדיקה: האם קיימות הזמנות שמפנות למנה זו
+        existing_orders = db.session.query(Order).filter(Order.dish_id == dish.dish_id).first()
+        if existing_orders:
+            return { "error": "❌ לא ניתן לעדכן את המנה כי קיימות לה כבר הזמנות" }
+
+        # ✏️ מעדכנים את השדות
+        existing_dish.name = dish.name
+        existing_dish.description = dish.description
+        existing_dish.image = dish.image
+
+        # 💾 שומרים את השינויים
+        db.session.commit()
+        return existing_dish
+
+    except Exception as ex:
+        db.session.rollback()
+        error_message = f"❌ שגיאה בעדכון מנה: {str(ex)}"
+        print(error_message)
+        return error_message
+
+
+def dish_exists(name: str) -> Dish:
     try:
         statement = select(Dish).where(Dish.name == name)
-        dish = db.session.execute(statement).first()
+        dish = db.session.execute(statement).scalar_one()
         if dish:
-            return True
+            return dish
         else:
-            return False
+            return dish
     except Exception as ex:
         print(ex)
-        return True
+        return None
 
 
 def get_dish_list() -> list[Dish]:
-    statement = select(Dish) # select * from dish
-    dish_list = db.session.execute(statement).scalars().all() #returns a list of Dish objects
+    statement = select(Dish)  # select * from dish
+    dish_list = db.session.execute(statement).scalars().all()  # returns a list of Dish objects
 
     return dish_list
 
@@ -45,9 +74,10 @@ def get_dish(dish_id: str) -> Dish:
     dish = db.session.execute(statement).scalar_one()
     return dish
 
+
 def dish_from_dict(dish_dict: dict) -> Dish:
     return Dish.from_dict(dish_dict)
 
 
 def dish_to_dict(dish: Dish) -> dict:
-    return Dish.to_dict(dish) # לשאול את ליאור מה הוא מקבל מראוט כי לא מעבירים לו כלום ברגע שמפעילים את הפונקציה
+    return Dish.to_dict(dish)  # לשאול את ליאור מה הוא מקבל מראוט כי לא מעבירים לו כלום ברגע שמפעילים את הפונקציה

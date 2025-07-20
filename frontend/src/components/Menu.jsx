@@ -12,11 +12,13 @@ function Menu() {
             <Link to="/register">REGISTER</Link>
             <Link to="/add-dish">ADD NEW DISH</Link>
             <Link to="/add-daily-menu">ADD DAILY MENU</Link>
+            <Link to="/edit">EDIT/EDIT DAILY MENU</Link>
             <Link to="/dish-list">DISH LIST</Link>
             <Link to="/add-order">ADD ORDER</Link>
             <Link to="/orders_by_date">ORDERS BY DATE</Link>
             <Link to="/orders_by_employee">MY ORDERS</Link>
             <span onClick={context.logout}>LOGOUT</span>
+
         </div>
     )
 }

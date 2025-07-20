@@ -12,6 +12,17 @@ import Spinner from '../components/Spinner'
 import './AddOrder.css'
 
 
+
+/*
+      self.employee_id = employee_id
+        self.create_date = create_date
+        self.due_date = due_date
+        self.due_hour = due_hour
+        self.dish = dish
+        self.price = price
+*/
+
+
 const date = new Date();
 // 🧠 מה עושה getTimezoneOffset()?
 // date.getTimezoneOffset() מחזיר את ההפרש בדקות בין אזור הזמן המקומי שלך ל־UTC (שעה עולמית מתואמת). לדוגמה:
@@ -39,32 +50,21 @@ const formatted = israelTime.toISOString().replace('T', ' ').slice(0, 19);
 
 // למשל: "2025-06-28 14:35:12"
 
-/*
-      self.employee_id = employee_id
-        self.create_date = create_date
-        self.due_date = due_date
-        self.due_hour = due_hour
-        self.dish = dish
-        self.price = price
-*/
-
-
 //function AddOrder(props)
 // {dushList} ==== props.dishList
 // object destruction
-
-
 function AddOrder() {
     //     const navigate = useNavigate();
     //     const loggedEmployeeId = getLoggedEmployeeId();
     const defaultDish = { dish_id: -1, name: 'Select an option', description: null, image: image0 };
-    const { call, error, setError, isLoading,  message, setMessage, } = useApiStatus()
+    const { call, error, setError, isLoading, message, setMessage } = useApiStatus()
     const [order, setOrder] = useState({ create_date: formatted, due_date: '', due_hour: '11:30', dish_id: '', price: 12 });
+    // const [order, setOrder] = useState({ create_date: formatted, due_date: '',dish_name:'', due_hour: '11:30', dish_id: '', price: 12 });
     const [dishList, setDishList] = useState([]);
     const [selectedDish, setSelectedDish] = useState(-1);
 
 
-    const dishSelectorHandler = (event) => {
+const dishSelectorHandler = (event) => {
         setSelectedDish(event.target.value);
         if (event.target.value != -1) {
             setOrder({ ...order, dish_id: event.target.value })
@@ -78,6 +78,7 @@ function AddOrder() {
         if (order.due_date && order.due_date != '') {
 
             showMenu(order.due_date)
+
         }
     }, [order.due_date])  // מערך תלויות ריק - הפונקציה תרוץ פעם אחת לאחר הטעינה הראשונה של הקומפוננטה
     // בפעם הראשונה בא הקומפוננטה מוצגת היוזאפקט נרשם
@@ -88,6 +89,22 @@ function AddOrder() {
             setDishList([defaultDish, ...dailymenu.dishes]);
         }
     }
+
+
+    const addDish = () => {
+        console.log("selectedDish.dish_id ?", selectedDish);
+        if (selectedDish === null || selectedDish === -1) {
+            alert('cannot select this dish');
+            return;
+        }
+
+        const index = dailyMenu.dishes.findIndex(dish => dish.dish_id == selectedDish);
+        if (index > -1) {
+            alert("dish already added");
+            return;
+        }
+        setDailyMenu({ ...dailyMenu, dishes: [...dailyMenu.dishes, getDishById(selectedDish)] });
+    };
 
     const getDishById = (dish_id) => {
         return dishList.find(dish => dish.dish_id == dish_id) || null;
@@ -111,43 +128,81 @@ function AddOrder() {
         console.log(event.target.id, event.target.value);
 
     }
+const submitHandler = async (event) => {
+    event.preventDefault();// מונעים מהטופס לשלוח את הנתונים שלו לשרת
 
-    const submitHandler = async (event) => {
-        event.preventDefault(); // מונעים מהטופס לשלוח את הנתונים שלו לשרת
-        const strEmployee = sessionStorage.getItem("employee")
-        const employee = JSON.parse(strEmployee)
+    const strEmployee = sessionStorage.getItem("employee");
+    const employee = JSON.parse(strEmployee);
 
-        console.log(event, selectedDish);
-        if (selectedDish === null || parseInt(selectedDish) === -1) {
-            alert('cannot select this dish');
-            return;
-        }
-        if(order.due_hour == ""){
-             alert('Please select an hour');
-            return;
-        }
-        // send email and password to server
-        // לצורך איפוס
-        const response = await call({ callbackApi: orderApi.order, data: {...order, employee_id: employee.employee_id} })
-        console.log("Order data:", order);
+    // מחפש את האובייקט של המנה שנבחרה מתוך רשימת המנות לפי ה־dish_id
+    const selectedDishObj = dishList.find(d => d.dish_id == selectedDish);
 
-        console.log(response);
-        // לצורך איפוס
-        if (response) {
-            setOrder({ create_date: formatted, due_date: '', due_hour: '', dish_id: '', price: 12, employee_id: order.employee_id })
-            setSelectedDish(-1)
-            setError('')
-            setMessage("Order was saved successfully")
-        }
+    // מוציא את שם המנה מתוך האובייקט שנמצא
+    // אם המנה לא קיימת (selectedDishObj הוא undefined), נחזיר מחרוזת ריקה
+    // הסימון ?. זו בדיקת קיום (optional chaining) כדי להימנע מקריסת הקוד במקרה שאין אובייקט
+    const dishName = selectedDishObj?.name || '';
+
+//זאת גם אפשרות קודם לייצר משתנה ואז.....
+//     const orderToSend = {
+//         ...order,
+//         dish_name: dishName,
+//         employee_id: employee.employee_id
+//     };
+//ואז להכניס אותו לתוך פונקציה
+//     const response = await call({
+//         callbackApi: orderApi.order,
+//         data: orderToSend
+//     });
+    const response = await call({ callbackApi: orderApi.order, data: {...order, employee_id: employee.employee_id, dish_name: dishName } })
+    if (response) {
+        setOrder({ create_date: formatted, due_date: '', due_hour: '', dish_id: '', price: 12 });
+        // setOrder({ create_date: formatted, due_date: '', dish_name: '', due_hour: '', dish_id: '', price: 12 });
+        setSelectedDish(-1);
+        setError('');
+        setMessage("Order was saved successfully");
     }
+};
+
+//
+//     const submitHandler = async (event) => {
+//         event.preventDefault(); // מונעים מהטופס לשלוח את הנתונים שלו לשרת
+//         const strEmployee = sessionStorage.getItem("employee")
+//         const employee = JSON.parse(strEmployee)
+//
+//         console.log(event, selectedDish);
+//         if (selectedDish === null || parseInt(selectedDish) === -1) {
+//             alert('cannot select this dish');
+//             return;
+//         }
+//         if(order.due_hour == ""){
+//              alert('Please select an hour');
+//             return;
+//         }
+//         // send email and password to server
+//         // לצורך איפוס
+//         const response = await call({ callbackApi: orderApi.order, data: {...order, employee_id: employee.employee_id } })
+//         console.log("Order data:", order);
+//         console.log("all dishes:", dishList)
+//         console.log("this select dish: ",selectedDish)
+//
+//         console.log(response);
+//         // לצורך איפוס
+//         if (response) {
+//             setOrder({ create_date: formatted, due_date: '', dish_name:'', due_hour:'', dish_id:'', price: 12, employee_id: order.employee_id })
+//             setSelectedDish(-1)
+//             setError('')
+//             setMessage("Order was saved successfully")
+//         }
+//     }
+
 
 
     if (isLoading) return <Spinner />;
-
+    // TODO
     return (
         <form onSubmit={submitHandler} >
-        {message && <h3>{message}</h3>}
             {error && <h3>{error}</h3>}
+            {message && <h3>{message}</h3>}
             <div className="add-order">
                 <div className="fields">
                     <InputField fieldId='due_date' label='Due date' type='date' value={order.due_date} onChange={changeHandler} />

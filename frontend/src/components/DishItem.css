@@ -12,3 +12,8 @@
     border-radius: 5px;
     width: 15%;
 }
+.dish-item > img{
+    border-radius: 5px;
+    width: 25vw;
+    height: 20vh;
+}

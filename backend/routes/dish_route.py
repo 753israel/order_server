@@ -14,12 +14,9 @@ HTTP_CODE_FORBIDDEN = 403  # אין לך הרשאות
 HTTP_CODE_NOT_FOUND = 404
 HTTP_CODE_SERVER_ERROR = 500
 
-
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 IMAGES = os.path.join(BASE_DIR, 'images')
 
-
-#                                             מסלול קבוע
 dishes_bp = Blueprint("dishes_bp", __name__, url_prefix="/api/dishes")
 
 
@@ -28,7 +25,6 @@ def protect():
     error = verify_token()
     if error:
         return error
-
 
 
 @dishes_bp.route("/", methods=["POST"])
@@ -48,10 +44,9 @@ def post_dish():
         image = request.files.get('image')
         print("Image object:", image)
 
-
         # image = request.files["image"]
         if image is None or image.filename.strip() == "":
-            return jsonify({"error": "No image uploaded"}), 400
+            return jsonify({"error": "No image uploaded"}), HTTP_CODE_INVALID_DATA
         # if image is None:
         #     return jsonify({"error": "No image uploaded"}), 400
         # טיפול בתמונה
@@ -98,6 +93,67 @@ def post_dish():
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
 
 
+@dishes_bp.route("/<int:dish_id>", methods=["PUT"])
+def update_dish(dish_id):
+    """
+    Update existing dish using multipart/form-data
+    """
+
+    try:
+        # 🧾 שולפים את הנתונים מהטופס
+        dish_dict = request.form.to_dict()
+        image = request.files.get('image')
+
+        # 🏗️ ממירים את הנתונים לאובייקט Dish
+        dish = controller.dish_from_dict(dish_dict)
+
+        # 🛡️ בדיקה: האם השם כבר בשימוש אצל מנה אחרת
+        existing_dish_name = controller.dish_exists(dish.name)
+        if existing_dish_name and existing_dish_name.dish_id != dish.dish_id:
+            return jsonify({"error": "Dish name already exists"}), HTTP_CODE_INVALID_DATA
+
+        # 🧮 התאמת מזהה בין URL לבין הטופס
+        if dish.dish_id != dish_id:
+            return jsonify({"error": "Incorrect Dish ID"}), HTTP_CODE_INVALID_DATA
+
+        # 🔍 בדיקה שהמנה קיימת בפועל
+        existing_dish = get_dish(dish_id)
+        if not existing_dish:
+            return jsonify({"error": "Dish does not exist"}), HTTP_CODE_INVALID_DATA
+
+        # 🖼️ שמירת תמונה חדשה אם יש
+        if image:
+            try:
+                filename = secure_filename(image.filename)
+                ext = filename.split(".")[-1]
+                image_filename = f"{uuid.uuid4().hex}.{ext}"
+                os.makedirs(IMAGES, exist_ok=True)
+                image_path = os.path.join(IMAGES, image_filename)
+                image.save(image_path)
+                dish.image = image_filename
+            except Exception as e:
+                print("Error saving image:", e)
+
+
+        # 🧠 ניסיון לעדכון המנה בפועל
+        result = controller.update_dish(dish)
+
+        # ❌ אם העדכון נכשל — מחזירים את השגיאה (ב־JSON וב־400)
+        if isinstance(result, dict) and "error" in result:
+            return jsonify(result), HTTP_CODE_INVALID_DATA
+            # אם העדכון נכשל ונוצרה תמונה חדשה צריך למחוק אותה
+
+        # אם העדכון הצליח והשתנתה תמונה צריך למחוק את התמונה הקודמת
+        # ✅ הצלחה — מחזירים את המנה המעודכנת
+        return jsonify(controller.dish_to_dict(dish)), HTTP_CODE_SUCCESS
+
+    except Exception as ex:
+        error_msg = f"שגיאת שרת בעת עדכון מנה: {str(ex)}"
+        print(error_msg)
+        # אם העדכון נכשל ונוצרה תמונה חדשה צריך למחוק אותה
+        return jsonify({"error": error_msg}), HTTP_CODE_SERVER_ERROR
+
+
 @dishes_bp.route("/", methods=["GET"])
 def get_dishes():
     """
@@ -108,7 +164,6 @@ def get_dishes():
         # dish_list = []                      # מייצר רשימה חדשה
         # for dish in result:                 # לולאה על רשימת האובייקטים
         #     dish_list.append(dish.to_dict())    # נמיר כל אובייקט למילון ונכניס לרשימה החדשה
-
         dish_list = [dish.to_dict() for dish in result]
         return jsonify(dish_list), HTTP_CODE_SUCCESS  # json נמיר את הרשימת המילון ל
 
@@ -116,6 +171,7 @@ def get_dishes():
         traceback.print_exc()  # מציג פרטים מלאים על שגיאהs
         print(e)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
 
 @dishes_bp.route("/<dish_id>", methods=["GET"])
 def get_dish(dish_id: int):

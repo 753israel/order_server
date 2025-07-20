@@ -2,7 +2,8 @@ from backend.models.dailymenu import DailyMenu
 from backend.database import db
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from typing import Union
+from datetime import date
+
 
 dailyMenu_database = {}
 
@@ -27,6 +28,11 @@ def get_dailymenu_by_date(date):
     statement = select(DailyMenu).where(DailyMenu.due_date == date).options(selectinload(DailyMenu.dishes))
     dailymenu = db.session.execute(statement).scalar()
     return dailymenu
+
+def get_all_dailymenu_by_date():
+    statement = select(DailyMenu).where(DailyMenu.due_date >= date.today()).options(selectinload(DailyMenu.dishes))
+    dailymenu_list = db.session.execute(statement).scalars().all()
+    return dailymenu_list
 
 def dailymenus_to_dict(dailymenu: DailyMenu):
     return dailymenu.to_dict()

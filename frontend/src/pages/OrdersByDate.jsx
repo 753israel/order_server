@@ -52,7 +52,7 @@ function OrdersByDate() {
             <tbody>
               {orders.map((order) => (
                 <OrdersByCheffItem
-                  key={order.order_id}
+                  key={order.dish.dish_id}
                   dish={order.dish}
                   quantity={order.dish_count}
                 />

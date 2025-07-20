@@ -3,7 +3,7 @@
 }
 
 .AddDailyMenu > .selected-dishes{
-    height: 55vh;
+    height: 35vh;
     overflow-y: auto;
     list-style: none;
 }

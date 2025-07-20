@@ -6,23 +6,19 @@ import useApiStatus from "../hooks/useApiStatus";
 import dishApi from "../api/dishApi";
 import dailymenuApi from "../api/dailymenuApi";
 import Spinner from '../components/Spinner';
+import { useParams } from "react-router-dom";
 
 import './AddDailyMenu.css'
 
-
 function AddDailyMenu() {
-     // אובייקט ברירת מחדל של מנה עם מזהה זמני (dish_id -1), שם ראשוני "Welcome",
-    // תיאור ריק (null) ותמונה ראשונית (image0)
+    const params = useParams();
     const defaultDish = { dish_id: -1, name: 'Welcome', description: null, image: image0 };
-    // שימוש ב-hook מותאם אישית לניהול מצב הקריאה ל-API (מצב טעינה ושגיאות)
     const { call, error, isLoading } = useApiStatus();
-    // יצירת state עבור התפריט היומי, הכולל תאריך (due_date) שמוגדר להיום בפורמט YYYY-MM-DD
-    // ורשימת מנות ריקה בהתחלה
+
     const [dailyMenu, setDailyMenu] = useState({ due_date: new Date().toISOString().split("T")[0], dishes: [] });
-    // state שמייצג את המנה שנבחרה כרגע, כאשר -1 אומר שאין מנה נבחרת
     const [selectedDish, setSelectedDish] = useState(-1);
-    // state שמייצג את רשימת כל המנות הזמינות לבחירה, מתחילה כרשימה ריקה
     const [dishList, setDishList] = useState([]);
+    const [isEdit, setIsEdit] = useState(false);
 
     const changeHandler = (event) => {
         setDailyMenu({ ...dailyMenu, [event.target.id]: event.target.value });
@@ -44,6 +40,9 @@ function AddDailyMenu() {
     // עם מערך תלויות ריק
     useEffect(() => {
         loadDishes();
+        if(params.id){
+            setIsEdit(true)
+        }
     }, [])  // מערך תלויות ריק - הפונקציה תרוץ פעם אחת לאחר הטעינה הראשונה של הקומפוננטה
     // בפעם הראשונה בא הקומפוננטה מוצגת היוזאפקט נרשם
 
@@ -59,7 +58,6 @@ function AddDailyMenu() {
             alert("dish already added");
             return;
         }
-
         setDailyMenu({ ...dailyMenu, dishes: [...dailyMenu.dishes, getDishById(selectedDish)] });
     };
 
@@ -88,6 +86,7 @@ function AddDailyMenu() {
         console.log('filteredMenu ', response);
         if (response) {
             setDailyMenu({ due_date: new Date().toISOString().split("T")[0], dishes: [] });
+            //עושים איפוס בגלל שאנחנו מכינים את הקומפוננטה לפעולה הבא
         }
     };
 
@@ -99,15 +98,18 @@ function AddDailyMenu() {
             {error && <h3>Error</h3>}
             <DishSelector dishArr={dishList} fieldId="dish_id" value={selectedDish} onChange={dishSelectorHandler} />
             <div className="row">
-                <InputField fieldId='due_date' label='Due date' type='date' value={dailyMenu.due_date} onChange={changeHandler} />
-                <button type="button" onClick={addDish}>ADD DISH</button>
+                {isEdit == true ? <h3>{dailyMenu.due_date}</h3> : <InputField fieldId='due_date' label='Due date' type='date' value={dailyMenu.due_date} onChange={changeHandler} /> }
+                <div>
+                <button type="button" onClick={addDish} >ADD DISH</button>
+                    <h4>Selected dishes</h4>
+                    <ul className="selected-dishes">
+                        {dailyMenu.dishes.map(dish => (
+                            <li key={dish.dish_id}>{dish.name} <button type="button" title="remove dish" onClick={() => removeDish(dish.dish_id)}>X</button></li>
+                        ))}
+                    </ul>
+                </div>
             </div>
-            <h4>Selected dishes</h4>
-            <ul className="selected-dishes">
-                {dailyMenu.dishes.map(dish => (
-                    <li key={dish.dish_id}>{dish.name} <button type="button" title="remove dish" onClick={() => removeDish(dish.dish_id)}>X</button></li>
-                ))}
-            </ul>
+
             <button type="submit">SAVE</button>
         </form>
     );

@@ -11,12 +11,12 @@ function OrdersByEmployee() {
     const { call, error, setError, isLoading, message, setMessage } = useApiStatus();
     const [orders, setOrders] = useState([]);
 
-    const loadOrders = async () => {
-        const employee = context.getEmployee();
+    const loadOrders = async (employee) => {
 
         const orders = await call({ callbackApi: orderApi.ordersByEmployee, id: employee.employee_id });
         setOrders(orders);
     };
+
 
     // 🗑️ פונקציית מחיקה
     const deleteOrder = async (orderId) => {
@@ -36,8 +36,12 @@ function OrdersByEmployee() {
     };
 
     useEffect(() => {
-        loadOrders();
-    }, []);
+        const employee = context.getEmployee();
+        if(employee){
+            loadOrders(employee);
+        }
+
+    }, [context]);
 
     if (isLoading) return <Spinner />;
 

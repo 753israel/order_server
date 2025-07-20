@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import TextareaField from '../components/TextareaField';
-import InputField from '../components/InputField';
-import dishApi from '../api/dishApi';
-import useApiStatus from '../hooks/useApiStatus';
-import Spinner from '../components/Spinner';
-import button from '../components/Button'
-import DishItem from '../components/DishItem';
+import InputField from '../components/InputField'
+import dishApi from '../api/dishApi'
+import useApiStatus from '../hooks/useApiStatus'
+import Spinner from '../components/Spinner'
+import DishItem from '../components/DishItem'
 import './AddDailyMenu.css'
 
 function AddDish() {
@@ -13,15 +11,15 @@ function AddDish() {
     const [dish, setDish] = useState({ name: '', description: '', image: undefined })  // [variable, setVariable()]
     const [dishes, setDishes] = useState([])
 
-    /**
+        /**
      * i (dish)                                             key     DishItem dish=
      * 0 {dish_id:12, name:'yummy', description:null},      12      {dish_id:12, name:'yummy', description:null}
      * 1
      *
      */
-    const loadDishes = async () => {
-        const response = await call({ callbackApi: dishApi.getDishes })
-        if (response) {
+    const loadDishes = async() => {
+        const response = await call({callbackApi:dishApi.getDishes})
+        if(response){
             setDishes(response)
         }
     }
@@ -30,6 +28,7 @@ function AddDish() {
     // {...dish} -> {name:'', description:''}
     const changeHandler = (event) => {
         if (event.target.id == 'image') {
+            console.log("Selected file:", event.target.files[0]);
             // input type=file
             // הקובץ הנבחר נכנס למערך פנימי של האינפוט
             // הוא יהיה במיקום הראשון במערך - 0
@@ -41,8 +40,6 @@ function AddDish() {
         // המפתח הימני ידרוס את המפתח הזהה משמאלו
         //setDish({name:'', description:'', name: event.target.value})
     }
-
-    // פונקציית חץ
     const addDishHandler = async (event) => {
                 // בדיקת הערכים לפני השליחה
         console.log("Dish object before sending:", dish);
@@ -91,6 +88,7 @@ function AddDish() {
 
     return (
         <div>
+            <h3>✏️ מנה חדשה 🍽️</h3>
             <form onSubmit={addDishHandler}>
                 {message && <h3>{message}</h3>}
                 {error && <h3>{error}</h3>}
@@ -102,8 +100,8 @@ function AddDish() {
                     <InputField type="file" label="Dish image" fieldId="image"  onChange={changeHandler} />
                 </div>
                 <div>
-                    <button type="submit">SAVE</button>
-                    <button type="button" onClick={loadDishes}>SHOW DISHES</button>
+                    <button type="submit">💾 שמור עדכון</button>
+                    <button type="button" onClick={loadDishes}> 🍽️כל המנות </button>
                 </div>
             </form>
 

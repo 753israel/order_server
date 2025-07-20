@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 import backend.controllers.dailyMenu_controller as controller
 from backend.middleware.auth import verify_token
+from datetime import date
 
 HTTP_CODE_SUCCESS = 200
 HTTP_CODE_CREATED = 201
@@ -51,5 +52,22 @@ def get_dailymenu_by_date(date: str):
     except Exception as ex:
         print('error', ex)
         return jsonify({"message": "server error"}), HTTP_CODE_SERVER_ERROR
+
+
+# כל התפריטים העתידיים לתאריך
+@dailyMenu_bp.route("/", methods=["GET"])
+def get_all_dailymenu():
+    try:
+
+        dailymenu_list = controller.get_all_dailymenu_by_date()
+        print("dailymenu", dailymenu_list)
+        if dailymenu_list:
+            return jsonify(
+                [controller.dailymenus_to_dict(dailymenu) for dailymenu in dailymenu_list]), HTTP_CODE_SUCCESS
+        else:
+            return jsonify({"error": "לא נמצאו תפריטים"}), HTTP_CODE_NOT_FOUND
+    except Exception as ex:
+        print('error', ex)
+        return jsonify({"error": "server error"}), HTTP_CODE_SERVER_ERROR
 
 

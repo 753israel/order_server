@@ -5,12 +5,13 @@ import useApiStatus from '../hooks/useApiStatus'
 import Spinner from '../components/Spinner'
 import SERVER_API from "../api/serverAddress"
 import DishItem from '../components/DishItem'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 
 function EditDish() {
     const params = useParams()
+    const navigate =  useNavigate();
     console.log('params.dish_id', params.dish_id)
-    const { call, error, isLoading, message, setMessage } = useApiStatus();
+    const { call, error, setError, isLoading, message, setMessage } = useApiStatus(true);
     const [dish, setDish] = useState({ name: '', description: '', image: undefined })  // [variable, setVariable()]
     const [dishes, setDishes] = useState([])
 
@@ -40,19 +41,31 @@ function EditDish() {
         setDish({ ...dish, [event.target.id]: event.target.value })
     }
 
-    const addDishHandler = async (event) => {
+    const updateDishHandler = async (event) => {
         event.preventDefault(); // מונעים מהטופס לשלוח את הנתונים שלו לשרת
+        if(!params.dish_id){
+            setMessage('Invalid Dish ID');
+            return;
+        }
         const formData = new FormData();
         formData.append("name", dish.name);
         formData.append("description", dish.description);
         formData.append("image", dish.image);
+        formData.append("dish_id", params.dish_id);
 
-        const response = await call({ callbackApi: dishApi.createDish, data: formData });
+        const response = await call({ callbackApi: dishApi.updateDish, id: params.dish_id, data: formData });
+        console.log("📦 Response inside updateDishHandler:", response);
 
-        if (response) {
-            setDish({ name: '', description: '', image: null });
-            setMessage('Dish added successfully');
+        // אם קיימת שגיאה בתוך התגובה — מציגים אותה
+        if (!response || response?.error) {
+          setMessage(null);
+          return;
         }
+
+        // אם אין שגיאה והתגובה תקינה — הצלחה!
+        setMessage("✅ המנה עודכנה בהצלחה!");
+        setError(null); // מנקה שגיאות ישנות
+
     };
 
 
@@ -60,10 +73,10 @@ function EditDish() {
 
     return (
         <div>
-            <h3>Edit Dish</h3>
-            <form onSubmit={addDishHandler}>
-                {message && <h3>{message}</h3>}
-                {error && <h3>{error}</h3>}
+            <h3>✏️ עדכון מנה</h3>
+            <form onSubmit={updateDishHandler}>
+                {message && <div className="status-message success">{message}</div>}
+                {error && <div className="status-message error">{error}</div>}
 
                 <InputField type="text" label="Dish name" fieldId="name" placeholder="enter dish name" value={dish.name} onChange={changeHandler} />
 
@@ -75,11 +88,11 @@ function EditDish() {
                         style={{ width: '60px', height: '60px', objectFit: 'cover' }}
                     />
                 </div>
-                <InputField type="file" label="Dish image" fieldId="image" onChange={changeHandler} />
+                <InputField type="file" required={false} label="Dish image" fieldId="image" onChange={changeHandler} />
 
                 <div>
-                    <button type="submit">SAVE UPDATE</button>
-                    <button type="button" onClick={loadDishes}>SHOW DISHES</button>
+                    <button type="submit">💾 שמור עדכון</button>
+
                 </div>
             </form>
 

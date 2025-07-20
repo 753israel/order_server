@@ -19,9 +19,12 @@ class Dish(db.Model):
         dish_dict["image"] = self.image
         return dish_dict
 
+    def __str__(self):
+        return f"{self.dish_id} {self.name}"
+
     @staticmethod
     def from_dict(dish_dict: dict):
-        dish_id = dish_dict.get("dish_id")  # get מחזיר none אם לא קיים
+        dish_id =int(dish_dict.get("dish_id"))  # get מחזיר none אם לא קיים
         name = dish_dict["name"]
         description = dish_dict["description"]
         image = dish_dict["image"]

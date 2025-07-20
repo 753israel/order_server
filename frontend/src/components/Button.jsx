@@ -1,10 +1,10 @@
 
 import './Button.css'
-function Button({title, type='submit', onClick=() => {}}){
+function Button({title }){
 
     return(
         <div className='button-field'>
-            <button type={type} onClick={onClick}>{title}</button>
+            <button type='submit'>{title}</button>
         </div>
     )
 }

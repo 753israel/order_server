@@ -1,83 +1,72 @@
 import { useState } from "react"
 import {useNavigate} from 'react-router-dom'
+import './apiStatus.css'
 
-const useApiStatus = () => {
+const useApiStatus = (loading=false) => {
+
   const [error, setError] = useState(null);
   const [message, setMessage] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState( loading);
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const call = async ({ callbackApi, id, data }) => {
-    const token = sessionStorage.getItem("token") // session storage קורא את הטוקן מה
+    const token = sessionStorage.getItem("token");
+
     try {
       setIsLoading(true);
-      let rawResponse
+      setError(null);
+      setMessage(null);
+
+      let rawResponse;
+
       if (data && id)
-        rawResponse = await callbackApi({token, id, data})
-      else if (data && !id)
-        rawResponse = await callbackApi({token, data})
-      else if(id)
-        rawResponse = await callbackApi({token, id})
+        rawResponse = await callbackApi({ token, id, data });
+      else if (data)
+        rawResponse = await callbackApi({ token, data });
+      else if (id)
+        rawResponse = await callbackApi({ token, id });
       else
-        rawResponse = await callbackApi({token})
+        rawResponse = await callbackApi({ token });
 
-      // המרה של ג׳ייסון לאובייקט
       const responseBody = await rawResponse.json();
+      console.log("📦 Response body:", responseBody);
 
-      if (rawResponse.status == 200 || rawResponse.status == 201) {
-        setError(null)  // אם הצלחנו נמחק את השגיאה
+
+      // ✅ הצלחה
+      if (rawResponse.status === 200 || rawResponse.status === 201) {
         return responseBody;
-      } else if (rawResponse.status === 400) {
-        // נציג הודעה שלא נשלח נתון תקין
-        setError(responseBody.message)
-      } else if (rawResponse.status === 403) {
-        // נציג הודעה שהעובד לא נמצא
-        setError("no permissions")
-      } else if (rawResponse.status === 404) {
-        // נציג הודעה שהעובד לא נמצא
-        setError(responseBody.message)
-      } else if (rawResponse.status === 401) {
-        // ננוט למסך הכניסה
-        navigate('/login')
-      }else {
-        // אוי / באסה
-        setError("there was an unknown error, please try again later")
+      }
 
+      if (rawResponse.status === 400 || rawResponse.status === 404) {
+        setError( responseBody?.error || "❌ לא התקבלה תגובה מהשרת או קרתה שגיאה בלתי צפויה");
+      } else if (rawResponse.status === 403) {
+        setError("⛔ אין לך הרשאה לבצע את הפעולה");
+      } else if (rawResponse.status === 401) {
+        navigate("/login");
+      } else {
+        setError("⚠️ תקלה כללית. נסה שוב מאוחר יותר");
       }
 
     } catch (err) {
-      console.log("useApiStatus", callbackApi, id, data);  // לשלבי הפיתוח, נדפיס את השגיאה והפרמטרים
+      console.error("❌ שגיאת תקשורת:", err);
 
       if (err.toString().includes("Failed to fetch")) {
-        setError("Server not available")
+        setError("🔌 השרת אינו זמין כרגע");
       } else {
-        setError(err.toString())
+        setError(err.toString());
       }
     } finally {
       setIsLoading(false);
     }
-    return null;
-  }
 
+    return undefined;
+  };
 
-  return { error, setError, call, isLoading, message, setMessage }
-}
+  return { error, setError, call, isLoading, message, setMessage };
+};
 
 export default useApiStatus;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

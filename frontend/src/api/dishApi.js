@@ -8,6 +8,14 @@ const createDish = async ({token, data}) => {
     })
 }
 
+const updateDish = async ({token, data, id}) => {
+    return await fetch(`${SERVER_API}/api/dishes/${id}`, {
+        method: "PUT",
+        headers:{Authorization: `Bearer ${token}`},
+        body: data
+    })
+}
+
 const getDishes = async ({token}) => {
     return await fetch(`${SERVER_API}/api/dishes/`, {
         method: "GET",
@@ -23,6 +31,7 @@ const getDishById = async ({token, id}) => {
 
 const dishApi = {
     createDish,
+    updateDish,
     getDishes,
     getDishById
 }
