@@ -1,0 +1,189 @@
+/* עטיפה כללית */
+.form-container {
+  margin-top: 20px;
+  max-width: 600px; /*  פחות רחב */
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: 30px auto;
+  padding: 20px;
+  background-color: #fffaf0;
+  border: 1px solid #dcdcdc;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(228, 185, 79, 0.2);
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+  animation: borderPulse 4s infinite;
+}
+
+/* טופס בפורמט רוחבי */
+.form-grid-horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* זוג שדות בשתי עמודות */
+.input-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* שדה רוחב מלא */
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* עטיפת שדה */
+.input-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* עיצוב שדות קלט */
+.input-control {
+  color: #000 !important;           /* צבע כהה יותר */
+  font-weight: bold;                /* הופך את הטקסט לעבה יותר */
+  font-size: 15px;                  /* מגדיל טיפה את הגופן */
+  text-shadow: 0px 1px 2px #ccc;    /* מוסיף צל לטקסט */
+
+  background-color: #f9f9f9;
+  border: 1px solid #ccc;
+  padding: 12px;
+  border-radius: 6px;
+  width: 100%;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+.input-control:focus {
+  border-color: #1976d2;
+  outline: none;
+}
+
+.input-control::placeholder {
+  color: #666;
+  font-style: italic;
+  opacity: 1;
+}
+
+/* תוויות */
+label {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+/* הודעות מערכת */
+.form-message {
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  text-align: center;
+  font-size: 15px;
+}
+
+.success {
+  background-color: #e0f6e9;
+  color: #2e7d32;
+}
+
+.error {
+  background-color: #ffe0e0;
+  color: #c62828;
+}
+
+/* הודעות שגיאה בתוך שדה */
+.error-text {
+  color: #c62828;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* עיצוב כפתור הרשמה */
+.submit-btn {
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  background-color: #1976d2;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.submit-btn:hover {
+  background-color: #115293;
+}
+
+input {
+  color: #333; /* צבע טקסט כהה */
+  border: 2px solid #888;
+  border-radius: 5px;
+  padding: 10px;
+  transition: border-color 0.3s ease;
+}
+
+input:focus {
+  border-color: #007bff; /* כחול מודרני */
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+.input-pair input,
+.input-single input,
+.select-field > select {
+  width: 100%;
+  font-size: 1rem; /* קטן יותר */
+  padding: 8px;
+}
+
+@media (max-width: 600px) {
+  .form-grid-horizontal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*  אנימציה צבע למסגרת */
+@keyframes borderPulse {
+  0% {
+    border-color: #4a90e2;
+    box-shadow: 0 6px 24px rgba(74, 144, 226, 0.3);
+  }
+  50% {
+    border-color: #fbc02d;
+    box-shadow:
+      0 0 32px rgba(251, 192, 45, 0.7),
+      0 0 12px rgba(251, 192, 45, 0.4),
+      0 0 8px rgba(251, 192, 45, 0.3); /* שכבות צל מרובות */
+  }
+  100% {
+    border-color: #4a90e2;
+    box-shadow: 0 6px 24px rgba(74, 144, 226, 0.3);
+  }
+}
+
+.form-container {
+  animation: borderPulse 3s infinite;
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}

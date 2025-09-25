@@ -1,0 +1,118 @@
+
+
+/* משתנים גלובליים לצבעים ושימוש חוזר */
+:root {
+  --overlay-bg: rgba(0, 0, 0, 0.7);   /* רקע כהה למחיצה עם אלפא 0.7 */
+  --modal-bg: #ffffff;                /* רקע לבן לחלון המודל */
+  --text-color: #222222;              /* צבע טקסט כהה לחדות */
+  --btn-yes-bg: #e74c3c;              /* צבע רקע לכפתור 'כן' */
+  --btn-no-bg: #7f8c8d;               /* צבע רקע לכפתור 'לא' */
+}
+
+
+/* מחיצת המודל – overlay חצי שקוף שתופס את המסך כולו */
+.modal-overlay {
+  position: fixed;                    /* מיקום קבוע ביחס לחלון */
+  top: 0;                             /* מתחיל מהקצה העליון */
+  left: 0;                            /* מתחיל מהקצה השמאלי */
+  width: 100%;                        /* רוחב מלא של המסך */
+  height: 100%;                       /* גובה מלא של המסך */
+  background-color: var(--overlay-bg);/* רקע כהה עם טשטוש קל */
+  backdrop-filter: blur(4px);         /* מטשטש את התוכן שמאחור */
+  display: flex;                      /* מאפשר יישור מרכזי בתוכו */
+  justify-content: center;            /* מרכז אופקי */
+  align-items: center;                /* מרכז אנכי */
+  animation: fadeIn 0.2s ease-out;     /* אנימציית כניסה רכה */
+  z-index: 1000;                      /* מעל כל שאר התוכן בדף */
+}
+
+
+/* סגנון חלון המודל */
+.modal-window {
+  background-color: var(--modal-bg);  /* רקע לבן */
+  color: var(--text-color);           /* טקסט כהה לחדות */
+  border-radius: 8px;                 /* פינות מעוגלות */
+  padding: 1.5rem;                    /* ריווח פנימי */
+  max-width: 360px;                   /* רוחב מרבי ל-מודל */
+  width: 90%;                         /* רוחב גמיש במסכים קטנים */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); /* צל עמוק להבלטה */
+  position: relative;                 /* למיקום פנימי של הכפתור */
+  animation: slideDown 0.2s ease-out; /* אנימציית גלילה למטה */
+}
+
+
+/* כפתור סגירת המודל (X) */
+.modal-close {
+  position: absolute;                 /* מקובע בתוך חלון המודל */
+  top: 0.4rem;                        /* ריווח מהקצה העליון */
+  right: 0.6rem;                      /* ריווח מהקצה הימני */
+  background: transparent;            /* ללא רקע */
+  border: none;                       /* ללא מסגרת */
+  font-size: 1.4rem;                  /* טקסט גדול מספיק */
+  color: #555555;                     /* צבע בינוני */
+  cursor: pointer;                    /* סמן היד */
+}
+
+
+/* ההודעה במודל */
+.modal-message {
+  margin-bottom: 1.2rem;              /* ריווח מתחת לטקסט */
+  text-align: center;                 /* מיושר במרכז */
+  font-size: 1.1rem;                  /* גודל קריא */
+  font-weight: 500;                   /* עובי בינוני */
+  line-height: 1.4;                   /* מרווח שורות נוח */
+}
+
+
+/* מכולת הכפתורים בתוך המודל */
+.modal-buttons {
+  display: flex;                      /* מציג בשורה */
+  justify-content: center;            /* יישור אופקי למרכז */
+  gap: 1rem;                          /* ריווח אופקי בין הכפתורים */
+}
+
+
+/* כפתור 'כן' */
+.btn-yes {
+  background-color: var(--btn-yes-bg);/* רקע אדום בולט */
+  color: #ffffff;                     /* טקסט לבן */
+  border: none;                       /* ללא מסגרת */
+  padding: 0.5rem 1.2rem;             /* ריווח פנימי */
+  cursor: pointer;                    /* סמן היד */
+  border-radius: 4px;                 /* פינות קלות עיגול */
+  font-weight: 600;                   /* טקסט מודגש */
+  transition: background 0.2s;        /* מעבר חלק בהובר */
+}
+.btn-yes:hover {
+  background-color: #c0392b;          /* אדום כהה יותר בהובר */
+}
+
+
+/* כפתור 'לא' */
+.btn-no {
+  background-color: var(--btn-no-bg); /* רקע אפור כהה */
+  color: #ffffff;                      /* טקסט לבן */
+  border: none;                        /* ללא מסגרת */
+  padding: 0.5rem 1.2rem;              /* ריווח פנימי */
+  cursor: pointer;                     /* סמן היד */
+  border-radius: 4px;                  /* פינות קלות עיגול */
+  font-weight: 600;                    /* טקסט מודגש */
+  transition: background 0.2s;         /* מעבר חלק בהובר */
+}
+.btn-no:hover {
+  background-color: #636e72;           /* אפור כהה יותר בהובר */
+}
+
+
+/* אנימציה לטשטוש כניסה */
+@keyframes fadeIn {
+  from { opacity: 0; }                 /* מתחיל שקוף */
+  to   { opacity: 1; }                 /* מסתיים גלוי */
+}
+
+
+/* אנימציה לגלילה למטה */
+@keyframes slideDown {
+  from { transform: translateY(-12px); opacity: 0; } /* מתחיל מעל ושקוף */
+  to   { transform: translateY(0);     opacity: 1; }  /* מסתיים במקום הרגיל */
+}

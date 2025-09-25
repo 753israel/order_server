@@ -4,4 +4,11 @@ sqlalchemy
 psycopg2-binary
 flask_sqlalchemy
 python-dotenv
-jwt
+pyjwt
+flask_mail
+
+
+# pip install flask flask-cors
+# pip install sqlalchemy
+# pip install psycopg2-binary
+# pip install flask_sqlalchemy

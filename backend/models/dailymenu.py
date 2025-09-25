@@ -1,18 +1,18 @@
-
 from sqlalchemy import  ForeignKey
 from sqlalchemy.orm import relationship
 from backend.database import db
 from backend.models.dish import Dish
 
 menu_dish_table = db.Table(
-    'dailymenu_dish',# ממפה מנה לתפריט נגיד יום ראשון מנה
-     db.Column('dailymenu_id',db.Integer, ForeignKey("dailymenu.dailymenu_id"), primary_key=True),#dailymenu_id =   dailymenu (מפתח זר בטבלה) dailymenu_id ובטבלה פה הוא מפתח ראשי
-     db.Column('dish_id',db.Integer, ForeignKey("dishes.dish_id"), primary_key=True) # dish_id = מפתח ראשי בטבלה הזאת   dailymenu ומפתח זר
+    'dailymenu_dish',
+    db.Column('dailymenu_id', db.Integer, ForeignKey("dailymenu.dailymenu_id"), primary_key=True),
+    db.Column('dish_id', db.Integer, ForeignKey("dishes.dish_id"), primary_key=True)
 )
+
 class DailyMenu(db.Model):
     __tablename__ = "dailymenu"
-    dailymenu_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    due_date = db.Column(db.Date, nullable=False)
+    dailymenu_id = db.Column(db.Integer, primary_key=True, autoincrement=True )
+    due_date = db.Column(db.Date, nullable=False, unique=True)
     dishes = relationship("Dish", secondary=menu_dish_table, backref="dailymenu")
 
     def to_dict(self):
@@ -24,7 +24,7 @@ class DailyMenu(db.Model):
 
     @staticmethod
     def from_dict(day_dict: dict):
-        dailymenu_id =None
+        dailymenu_id = None
         if "dailymenu_id" in day_dict:
             dailymenu_id = day_dict["dailymenu_id"]
         due_date = day_dict["due_date"]

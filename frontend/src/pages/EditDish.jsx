@@ -1,116 +1,121 @@
-import { useState, useEffect } from 'react'
-import InputField from '../components/InputField'
-import dishApi from '../api/dishApi'
-import useApiStatus from '../hooks/useApiStatus'
-import Spinner from '../components/Spinner'
-import SERVER_API from "../api/serverAddress"
-import DishItem from '../components/DishItem'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react';
+import dishApi from '../api/dishApi';
+import useApiStatus from '../hooks/useApiStatus';
+import Spinner from '../components/Spinner';
+import SERVER_API from '../api/serverAddress';
+import { useParams } from 'react-router-dom';
+import '../css/EditDish.css';
 
 function EditDish() {
-    const params = useParams()
-    const navigate =  useNavigate();
-    console.log('params.dish_id', params.dish_id)
-    const { call, error, setError, isLoading, message, setMessage } = useApiStatus(true);
-    const [dish, setDish] = useState({ name: '', description: '', image: undefined })  // [variable, setVariable()]
-    const [dishes, setDishes] = useState([])
+  const params = useParams();
+  const { call, error, setError, isLoading, message, setMessage } = useApiStatus(true);
+  const [dish, setDish] = useState({ name: '', description: '', image: undefined });
 
-    const loadDishes = async () => {
-        const response = await call({ callbackApi: dishApi.getDishes })
-        if (response) {
-            setDishes(response)
-        }
+  useEffect(() => {
+      if (!params.dish_id) {
+      setMessage('מזהה מנה שגוי');
+      return;
     }
     const loadDish = async () => {
-        const response = await call({ callbackApi: dishApi.getDishById, id: params.dish_id })
-        if (response) {
-
-            setDish(response)
-        }
-    }
-
-    useEffect(() => {
-        loadDish();
-    }, [])
-
-    const changeHandler = (event) => {
-        if (event.target.id == 'image') {
-            setDish({ ...dish, [event.target.id]: event.target.files[0] })
-            return;
-        }
-        setDish({ ...dish, [event.target.id]: event.target.value })
-    }
-
-    const updateDishHandler = async (event) => {
-        event.preventDefault(); // מונעים מהטופס לשלוח את הנתונים שלו לשרת
-        if(!params.dish_id){
-            setMessage('Invalid Dish ID');
-            return;
-        }
-        const formData = new FormData();
-        formData.append("name", dish.name);
-        formData.append("description", dish.description);
-        formData.append("image", dish.image);
-        formData.append("dish_id", params.dish_id);
-
-        const response = await call({ callbackApi: dishApi.updateDish, id: params.dish_id, data: formData });
-        console.log("📦 Response inside updateDishHandler:", response);
-
-        // אם קיימת שגיאה בתוך התגובה — מציגים אותה
-        if (!response || response?.error) {
-          setMessage(null);
-          return;
-        }
-
-        // אם אין שגיאה והתגובה תקינה — הצלחה!
-        setMessage("✅ המנה עודכנה בהצלחה!");
-        setError(null); // מנקה שגיאות ישנות
-
+      const response = await call({ callbackApi: dishApi.getDishById, id: params.dish_id });
+      if (response) setDish(response);
     };
+    loadDish();
+  }, []);
+
+  const changeHandler = (event) => {
+    const { id, value, files } = event.target;
+    if (id === 'image') {
+      setDish({ ...dish, image: files[0] });
+    } else {
+      setDish({ ...dish, [id]: value });
+    }
+  };
+
+  const updateDishHandler = async (event) => {
+    event.preventDefault();
 
 
-    if (isLoading) return (<Spinner />)
+    const formData = new FormData();
+    formData.append('name', dish.name);
+    formData.append('description', dish.description);
+    formData.append('image', dish.image);
+    formData.append('dish_id', params.dish_id);
 
-    return (
-        <div>
-            <h3>✏️ עדכון מנה</h3>
-            <form onSubmit={updateDishHandler}>
-                {message && <div className="status-message success">{message}</div>}
-                {error && <div className="status-message error">{error}</div>}
+    const response = await call({ callbackApi: dishApi.updateDish, id: params.dish_id, data: formData });
+    if (!response || response.error) {
+      setMessage(null);
+      return;
+    }
 
-                <InputField type="text" label="Dish name" fieldId="name" placeholder="enter dish name" value={dish.name} onChange={changeHandler} />
+    setMessage('✅ המנה עודכנה בהצלחה!');
+    setError(null);
+  };
 
-                <InputField label="Description" fieldId="description" placeholder="enter dish description" value={dish.description} onChange={changeHandler} />
-                <div>
-                    <img
-                        src={`${SERVER_API}/images/${dish.image}`}
-                        alt={dish.name}
-                        style={{ width: '60px', height: '60px', objectFit: 'cover' }}
-                    />
-                </div>
-                <InputField type="file" required={false} label="Dish image" fieldId="image" onChange={changeHandler} />
+  if (isLoading) return <Spinner />;
 
-                <div>
-                    <button type="submit">💾 שמור עדכון</button>
+  return (
+    <div className="update-dish-container">
+      <h3>✏️ עריכת מנה 🍽️</h3>
+      <form onSubmit={updateDishHandler} className="update-dish-form">
+        {message && <div className="status-message success">{message}</div>}
+        {error && <div className="status-message error">{error}</div>}
 
-                </div>
-            </form>
+        <div className="edit-dish-wrapper">
+          <div className="form-field">
+            <label htmlFor="name">שם מנה</label>
+            <input
+              type="text"
+              id="name"
+              placeholder="הקלד שם מנה"
+              value={dish.name}
+              onChange={changeHandler}
+              required
+            />
+          </div>
 
-            <div className='full-list AddDailyMenu'>
-                {
-                    // יוצר מערך חדש
-                    // מעביר כל אובייקט מהמערך לפרמטר דיש, ומחזיר דישאייטם לו הוא מעביר את הפרופ גיש
-                    // 1. dish מעביר כל אובייקט מהמערך לפרמטר
-                    // 2. DishItem מחזיר קומפוננטת
-                    // 3. dish הקומפוננטה מעבירה את המשתנה dish לפרופ
-                    // בסוף לכל איבר במערך המקורי יהיה איבר במערך החדש שיוצג
-                    <ul className="selected-dishes">
-                        {dishes.map((dish) => <DishItem key={dish.dish_id} dish={dish} />)}
-                    </ul>
-                }
+          <div className="form-field">
+            <label htmlFor="description">תיאור מנה</label>
+            <textarea
+              id="description"
+              placeholder="הקלד תיאור מנה"
+              value={dish.description}
+              onChange={changeHandler}
+              required
+            />
+          </div>
+
+          <div className="image-upload-row">
+            <div className="file-input-wrapper">
+              <label htmlFor="image">תמונת המנה</label>
+              <input
+                type="file"
+                id="image"
+                name="image"
+                onChange={changeHandler}
+                className="custom-file-input"
+              />
             </div>
+            <div className="image-preview">
+              {dish.image && ( // בדיקה: אם קיימת תמונה כלשהי במנה, נמשיך להציג אותה
+                  <img
+                    src={
+                        typeof dish.image === 'string' ? `${SERVER_API}/images/${dish.image}`: URL.createObjectURL(dish.image)
+//                       typeof dish.image === 'string' // בדיקה: האם dish.image הוא מחרוזת (שם קובץ מהשרת)?
+//                         ? `${SERVER_API}/images/${dish.image}` // אם כן – בנה את הנתיב המלא לתמונה בשרת
+//                         : URL.createObjectURL(dish.image) // אחרת – צור כתובת מקומית זמנית לתצוגה מקדימה של הקובץ
+                    }
+                    alt={dish.name} // תיאור חלופי של התמונה – חשוב לנגישות ו-SEO
+                  />
+                )}
+            </div>
+          </div>
+
+          <button type="submit" className="save-button">💾 שמור עדכון</button>
         </div>
-    )
+      </form>
+    </div>
+  );
 }
 
-export default EditDish
+export default EditDish;

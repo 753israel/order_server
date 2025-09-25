@@ -3,13 +3,13 @@ from sqlalchemy.orm import relationship
 
 class Employee(db.Model):
     __tablename__ = "employees"
-    employee_id = db.Column(db.String, primary_key=True)
+    employee_id = db.Column(db.String , primary_key=True)
     email = db.Column(db.String, unique=True, nullable=False)
     fullName = db.Column(db.String, nullable=False)
     password = db.Column(db.String, nullable=False)
     phone = db.Column(db.String, nullable=False)
     role = db.Column(db.String, nullable=False)  # regular / cheff
-    orders = relationship("Order", back_populates="employee")
+    orders = relationship("Order", back_populates="employee") # קישור לטבלת Order
 
     def to_dict(self):
         employee_dict = {}

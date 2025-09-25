@@ -1,0 +1,173 @@
+/*  מניעת גלילה אופקית ודפדוף מיותר בדף */
+html, body {
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+
+
+/*  מיכל ראשי של הטופס */
+.update-dish-container {
+  direction: rtl; /* תצוגה מימין לשמאל */
+  margin: 0 auto; /* מרכז את המיכל */
+  padding: 2rem 1rem; /* רווח פנימי מכל הצדדים */
+  max-width: 600px; /* מגביל רוחב מקסימלי */
+  border-radius: 12px; /* פינות עגולות */
+  box-sizing: border-box; /* כולל padding ו-border בגודל האלמנט */
+
+  /*  רקע צבעוני עם מעבר צבעים */
+  background: linear-gradient(-45deg, #4e54c8, #8f94fb, #00c6ff, #0072ff);
+  background-size: 600% 600%; /* מגדיל את הרקע לצורך תנועה */
+  animation: gradientBackground 6s ease infinite; /* הפעלת האנימציה */
+
+  color: white; /* טקסט לבן */
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.1); /* הצללה רכה */
+  overflow: hidden; /* מסתיר תוכן שנשפך החוצה */
+
+}
+
+/*  אנימציית תזוזה ברקע */
+@keyframes gradientBackground {
+  0%   { background-position: 0% 0%; }
+  25%  { background-position: 100% 0%; }
+  50%  { background-position: 100% 100%; }
+  75%  { background-position: 0% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+
+
+
+/*  עיצוב טופס */
+.update-dish-form {
+  display: flex;
+  flex-direction: column; /* שדות אחד מתחת לשני */
+  gap: 1.5rem; /* רווח בין שדות */
+  width: 100%;
+}
+
+/*  עיצוב שדות בטופס */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* רווח בין תווית לשדה */
+}
+
+.form-field label {
+  font-weight: bold; /* טקסט מודגש */
+  color: #f0f0f0; /* תוויות בהירות */
+
+}
+
+.form-field input,
+.form-field textarea {
+  padding: 0.75rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  width: 100%;
+  transition: box-shadow 0.3s ease; /* אנימציה כשהשדה מקבל פוקוס */
+  background-color: #eef3fd; /* כחול-אפור עדין */
+  color: #1a1a1a;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  box-shadow: 0 0 5px #6ea0f2; /* הצללה כחולה בפוקוס */
+  outline: none;
+}
+
+/*  שורת העלאת תמונה */
+.image-upload-row {
+  display: flex;
+  flex-direction: row-reverse; /* מתאים ל־RTL */
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap; /* אם יש צפיפות, נשבר לשורות */
+  width: 100%;
+}
+
+/*  תצוגה מקדימה של תמונה */
+.image-preview img {
+  width: 220px;
+  height: 150px;
+  object-fit: cover; /* חיתוך התמונה בצורה יפה */
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-top: 1rem;
+  transition: transform 0.4s ease; /* אפקט הגדלה */
+  display: block;
+}
+
+.image-preview img:hover {
+  transform: scale(1.05); /* מגדיל טיפה בהצבה */
+}
+
+/*  עטיפה לשדה קובץ העלאה */
+.file-input-wrapper {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/*  כפתור שמירה */
+.save-button {
+  background-color: #1f3c88; /* כחול כהה */
+  color: white;
+  padding: 0.75rem 1.5rem;
+  gap: 1.5rem; /* רווח בין שדות */
+  margin-top: 0.5rem; /* רווח בין שדות */
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  align-self: center;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.save-button:hover {
+  background-color: #163070; /* כהה יותר בהצבה */
+  transform: scale(1.03); /* אפקט קל של הגדלה */
+}
+
+/*  הודעות סטטוס (הצלחה או שגיאה) */
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.update-dish-container h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #c62828;
+  text-align: center;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.update-dish-container label {
+  font-size: 1.2rem;             /* טקסט מעט גדול יותר */
+  font-weight: bold;             /* הדגשה */
+  color: #f0e7b0;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 1.5);
+  padding: 0;                    /* אין רקע לבן – אז מסירים ריווח פנימי */
+  background-color: transparent; /*  שקוף – אין רקע */
+  border-radius: 0;              /* מסירים פינות מעוגלות */
+  display: inline-block;
+  direction: rtl; /* מסדר את הסדר של האלמנטים לפי שפות RTL */
+}

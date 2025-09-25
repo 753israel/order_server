@@ -1,0 +1,19 @@
+.textarea-field > textarea {
+    font-size: 1.3rem;
+    padding: 12px;
+    border-radius: 5px;
+    border: 2px solid lightgray;
+  }
+
+.textarea-field > textarea::placeholder {
+    text-align: left;
+    color: white;
+    font-style: italic;
+  }
+
+
+  .textarea-field > label {
+    display: inline-block;
+    width: 100px;
+    padding-right: 8px;
+  }

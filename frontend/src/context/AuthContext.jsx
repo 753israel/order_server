@@ -1,13 +1,12 @@
 import { useState, useEffect, createContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-
-
 // IDE Integrated Development Environment
 // AuthContext סביבת הפיתוח תשלים את שמות הפונקציות והשדות כשנשתמש ב
 const AuthContext = createContext({
-    getEmployee: () => ({ employee_id: '', fullName:'' }),
+    getEmployee: () => ({ employee_id: '', fullName:'', role:'' }),
     setEmployee: () => { },
+    getRole: () => { },
     getFullName: () => '',
     login: () => { },
     logout: () => { },
@@ -21,6 +20,13 @@ export function AuthContextProvider({ children }) {
 
     const getEmployee = () => {
         return employee;
+    }
+    const getRole = () => {
+        if(employee == null){
+            return "none";
+        }else{
+            return employee.role;
+        }
     }
     const getFullName = () => {
         return employee != null ? employee.fullName : '';
@@ -49,7 +55,7 @@ export function AuthContextProvider({ children }) {
         loadEmployee()
     }, [])
     return (
-        <AuthContext.Provider value={{ getEmployee, logout, login, getFullName, home }}>
+        <AuthContext.Provider value={{ getEmployee,getRole, logout, login, getFullName, home }}>
             {children}
         </AuthContext.Provider>
     )

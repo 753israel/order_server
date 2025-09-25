@@ -12,7 +12,7 @@ def generate_token(employee_id):
     print("generate_token", "secret_key", repr(secret_key))
     payload = {
         "employee_id": employee_id,
-        "exp": datetime.datetime.now(timezone.utc) + timedelta(days=1)
+        "exp": datetime.datetime.now(timezone.utc) + timedelta(days=1)# מחזיר תוקף של טוקן
     }
     token = jwt.encode(payload, secret_key, algorithm="HS256") # חתימת הטוקן
     if isinstance(token, bytes):
@@ -29,9 +29,9 @@ def verify_token():
     # = authorization_header = "Bearer 346dhrq459r6q487d586h573wq"
     authorization_header = request.headers.get("Authorization")
     if not authorization_header:
-        return jsonify({"message": "missing security data, please login"}), 401
+        return jsonify({"error": "missing security data, please login"}), 401
     if not authorization_header.startswith("Bearer "):
-        return jsonify({"message": "please login"}), 401
+        return jsonify({"error": "please login"}), 401
 
     try:
         token = authorization_header.split(" ")[1]
@@ -41,9 +41,9 @@ def verify_token():
         decoded_data = jwt.decode(token, secret_key, algorithms=["HS256"])
         print("decoded_data", decoded_data)
     except ExpiredSignatureError:
-        return jsonify({"message": "session expired, please login"}), 401
+        return jsonify({"error": "session expired, please login"}), 401
     except InvalidTokenError:
-        return jsonify({"message": "invalid security, please login"}), 401
+        return jsonify({"error": "invalid security, please login"}), 401
     except:
         traceback.print_exc()
-        return jsonify({"message": "unknown security, please login"}), 401
+        return jsonify({"error": "unknown security, please login"}), 401

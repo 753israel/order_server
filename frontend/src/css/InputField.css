@@ -1,0 +1,57 @@
+.input-field>input {
+    font-size: 1.1rem;
+    width: 17rem;
+    padding: 12px;
+    border-radius: 5px;
+    border: 2px solid lightgray;
+    transition: box-shadow 0.3s ease; /* אנימציה כשהשדה מקבל פוקוס */
+    background-color: #eef3fd; /* כחול-אפור עדין */
+    color: #1a1a1a;
+}
+
+.input-field input:focus,
+.input-field textarea:focus {
+  box-shadow: 0 0 5px #6ea0f2; /* הצללה כחולה בפוקוס */
+  outline: none;
+}
+
+.input-field>input::placeholder {
+    text-align: left;
+    color: white;
+    font-style: italic;
+}
+
+.input-field>input:invalid:not(.touched){
+    border-color:unset;
+    color:unset;
+}
+.input-field>input:invalid {
+    border-color: red;
+    color: red;
+}
+
+
+.input-field>label {
+    display: inline-block;
+    width: 12rem;
+    padding-right: 8px;
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}

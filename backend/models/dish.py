@@ -24,7 +24,9 @@ class Dish(db.Model):
 
     @staticmethod
     def from_dict(dish_dict: dict):
-        dish_id =int(dish_dict.get("dish_id"))  # get מחזיר none אם לא קיים
+        dish_id = None
+        if "dish_id" in dish_dict:
+            dish_id = int(dish_dict.get("dish_id"))  # get מחזיר none אם לא קיים
         name = dish_dict["name"]
         description = dish_dict["description"]
         image = dish_dict["image"]

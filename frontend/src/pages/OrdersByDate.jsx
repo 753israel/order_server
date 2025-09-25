@@ -3,13 +3,15 @@ import InputField from '../components/InputField';
 import OrdersByCheffItem from '../components/OrdersByCheffItem';
 import orderApi from '../api/orderApi';
 import useApiStatus from '../hooks/useApiStatus';
-import './OrdersByDate.css';
+import Spinner from '../components/Spinner';
+
+import '../css/OrdersByDate.css';
 
 function OrdersByDate() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
   const [orders, setOrders] = useState([]);
 
-  const { call, error, isLoading } = useApiStatus();
+  const { call, error, isLoading, message } = useApiStatus();
 
   const changeHandler = (event) => {
     setSelectedDate(event.target.value);
@@ -23,22 +25,35 @@ function OrdersByDate() {
     setOrders(orders);
   };
 
-  const formatDate = () => {
-    const date = new Date(selectedDate);
-    const offset = date.getTimezoneOffset() * 60000;
-    const israelTime = new Date(date.getTime() - offset);
-    return israelTime.toLocaleDateString('he', 'il');
-  };
 
+//  רק תאריך (ללא שעה)
+const formatDate = (isoString) => {
+  const date = new Date(isoString);
+
+  return new Intl.DateTimeFormat('he-IL', {
+    timeZone: 'Asia/Jerusalem',
+    year:  'numeric',
+    month: 'numeric',
+    day:   'numeric'
+  }).format(date);
+};
+
+
+if (isLoading) return (<Spinner />)
 
   return (
     <div>
-      <div className="row">
-        <InputField fieldId="selectedDate" label="Due date" type="date" value={selectedDate} onChange={changeHandler} />
-        <button type="button" onClick={searchOrders}>SEARCH DATE</button>
-      </div>
+       {message && <div className="status-message success">{message}</div>}
+       {error && <div className="status-message error">{error}</div>}
+          <div className="orders-row">
+              <InputField fieldId="selectedDate" label="בחר תאריך"
+                    type="date" value={selectedDate} onChange={changeHandler} />
+               <button type="button" onClick={searchOrders}>לחץ🍽️לכל המנות</button>
+          </div>
       <div>
-        <h2>סיכום הזמנות לתאריך {formatDate()}</h2>
+          <div className="orders-row">
+            <h4 >סיכום הזמנות לתאריך  {formatDate(selectedDate)} 🍽️ </h4>
+          </div>
         <div style={{ height: '60vh', overflowY: "auto" }}>
           <table className="order-table">
             <thead>

@@ -1,0 +1,161 @@
+/*  עיצוב כללי של הטבלה */
+.order-table {
+  width: 100%; /* הטבלה מתפרשת על כל רוחב המיכל */
+  border-collapse: collapse; /* ביטול רווח בין גבולות תאים */
+  margin-top: 2rem; /* ריווח מלמעלה */
+  font-family: 'Segoe UI', sans-serif; /* גופן מודרני ונעים */
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1); /* צל עדין סביב הטבלה */
+}
+
+/*  כותרת הטבלה */
+.table-title {
+  font-size: 1.5rem; /* גודל טקסט גדול */
+  margin-bottom: 1rem; /* רווח מהטבלה מתחת */
+  color: #2b79d6; /* כחול נעים לכותרת */
+}
+
+/* 🟦 עיצוב הכותרות של הטבלה */
+.order-table th {
+  background-color: #2b79d6; /* רקע כחול */
+  color: #ffffff; /* טקסט לבן לקריאות */
+  padding: 12px; /* ריפוד פנימי נעים */
+  text-align: left; /* יישור שמאלי לתאים */
+  font-size: 1rem; /* גודל טקסט תקני */
+}
+
+/*  עיצוב התאים הרגילים של הטבלה */
+.order-table td {
+  padding: 12px; /* ריפוד פנימי כמו בתאים בכותרת */
+  border-bottom: 1px solid #eeeeee; /* קו הפרדה בין שורות */
+  font-size: 0.95rem; /* טיפה קטן מהכותרת */
+  vertical-align: middle; /* יישור אנכי למרכז התא */
+}
+
+/*  אפקט מעבר כשעוברים עם העכבר על שורה */
+.order-table tr:hover {
+  background-color: rgba(43, 191, 255, 0.50); /* רקע כחול־בהיר שקוף */
+  transition: background-color 0.2s ease-in-out; /* מעבר חלק של הצבע */
+}
+
+/*  קביעת גובה אחיד לכל שורה */
+.order-table td {
+  padding: 0; /* ננטרל ריווח מיותר */
+  height: 48px; /* גובה אחיד כמו שהוגדר לשורה */
+  vertical-align: middle; /* לוודא שהוא באמצע */
+}
+
+/*  עיצוב הצבעים כשמסמנים טקסט בטבלה עם העכבר */
+.order-table td::selection,
+.order-table th::selection {
+  background: #2b79d6; /* צבע רקע כחול */
+  color: #fff; /* טקסט לבן בתוך סימון */
+}
+
+/*  יישור רוחבי מדויק לכל עמודה — לפי תפקיד */
+.order-table th:nth-child(1),
+.order-table td:nth-child(1) {
+  width: 25%; /* עמודת שם מנה מקבלת ¼ מהרוחב */
+  text-align: left; /* יישור שמאלה */
+}
+
+.order-table th:nth-child(2),
+.order-table td:nth-child(2),
+.order-table th:nth-child(3),
+.order-table td:nth-child(3),
+.order-table th:nth-child(4),
+.order-table td:nth-child(4) {
+  width: 15%; /* עמודות תאריך ושעה — פחות רוחב */
+  text-align: center; /* יישור למרכז */
+}
+
+.order-table th:nth-child(5),
+.order-table td:nth-child(5) {
+  width: 10%; /* עמודת מחיר — צרה */
+  text-align: right; /* יישור ימינה */
+}
+
+.order-table th:nth-child(6),
+.order-table td:nth-child(6) {
+  width: 10%; /* עמודת פעולה/מחיקה — צרה */
+  text-align: center; /* כפתור במרכז התא */
+}
+
+/* 🗑️ עיצוב כפתור מחיקה */
+.delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 1.2rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/*  אפקט hover לכפתור מחיקה */
+.delete-btn:hover {
+  transform: scale(1.3); /* הגדלה של האייקון */
+  color: #e53935; /* צבע אדום למחיקה */
+}
+
+.order-table {
+  font-size: 28px;
+  font-weight: bold;
+  color: #fdf6e3; /* כתום כהה – הרבה יותר עדין מהאדום */
+  text-align: center;
+  margin-top: 12px;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 5.35); /* צל כהה ורך */
+}
+
+td:last-child {
+  text-align: center;
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+
+/* עיצוב תאי הטבלה בשורת האישור */
+.confirm-row td {
+  background-color: #fff3f3; /* רקע ורוד בהיר — יוצר תחושת אזהרה עדינה */
+  text-align: center;        /* ממרכז את התוכן בתא */
+  padding: 1em;              /* ריווח פנימי נעים */
+}
+
+/* עיצוב כל הכפתורים בשורת האישור */
+.confirm-row button {
+  margin: 0 0.5em;           /* ריווח בין הכפתורים */
+  padding: 0.3em 1em;        /* גודל נוח ללחיצה */
+  border: none;              /* ללא מסגרת */
+  cursor: pointer;           /* סמן עכבר משתנה ליד */
+}
+
+/* כפתור "כן" — אישור מחיקה */
+.btn-yes {
+  background-color: #e74c3c; /* אדום חזק — מדגיש פעולה מסוכנת */
+  color: white;              /* טקסט לבן לניגודיות טובה */
+}
+
+/* כפתור "לא" — ביטול */
+.btn-no {
+  background-color: #bdc3c7; /* אפור ניטרלי — מסמל ביטול */
+  color: white;              /* טקסט לבן לנראות ברורה */
+}

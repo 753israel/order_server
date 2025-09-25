@@ -1,31 +1,54 @@
-import DishItem from './DishItem'
 import { useNavigate } from "react-router-dom";
+import "../css/DailyMenuItem.css";
+import SERVER_API from "../api/serverAddress"
 
 function DailyMenuItem({ menu }) {
+  const navigate = useNavigate();
+  const onEdit = () => {
+    navigate(`/edit-daily-menu/${menu.dailymenu_id}`);
+  };
 
-    const navigate = useNavigate()
-    const onEdit = () => {
-        navigate(`/edit-daily-menu/${menu.dailymenu_id}`)
-    }
+  return (
+    <div className="daily-menu-item">
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', alignItems: 'center' }}>
+        <button type="button" onClick={onEdit}>עדכון תפריט</button>
+        <h3>תפריט לתאריך {menu.due_date}</h3>
+      </div>
 
-    return (
-        <div>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
-                <button type="button" onClick={onEdit}>עדכון תפריט</button>
-                <h3>{menu.due_date} תפריט לתאריך</h3>
-            </div>
+      <hr />
 
-
-            <hr />
-            <div>
-                {
-                    <ul style={{ height: '35vh', overflowY: 'auto' }}>
-                        {menu.dishes.map((dish) => <DishItem key={dish.dish_id} dish={dish} />)}
-                    </ul>
-                }
-            </div>
-        </div>
-    )
+      <div style={{ overflowX: "auto", maxHeight: '40vh', overflowY: 'auto', marginTop: "10px" }}>
+        <table className="dish-table">
+          <thead>
+            <tr>
+              <th>שם מנה</th>
+              <th>תיאור</th>
+              <th>תמונה</th>
+            </tr>
+          </thead>
+          <tbody>
+            {menu.dishes.map((dish) => (
+              <tr key={dish.dish_id}>
+                <td>{dish.name}</td>
+                <td>{dish.description || "—"}</td>
+                <td>
+                  <img
+                    src={`${SERVER_API}/images/${dish.image}`}
+                     alt={dish.name}
+                    style={{
+                      maxHeight: "60px",
+                      borderRadius: "8px",
+                      boxShadow: "0 2px 5px rgba(0,0,0,0.1)"
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
-export default DailyMenuItem
+export default DailyMenuItem;

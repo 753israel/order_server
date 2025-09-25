@@ -1,118 +1,185 @@
 import { useState, useEffect } from "react";
 import DishSelector from "../components/DishSelector";
 import InputField from "../components/InputField";
-import image0 from '../assets/A welcoming.png';
+import image0 from "../assets/A welcoming.png";
 import useApiStatus from "../hooks/useApiStatus";
 import dishApi from "../api/dishApi";
 import dailymenuApi from "../api/dailymenuApi";
-import Spinner from '../components/Spinner';
+import Spinner from "../components/Spinner";
 import { useParams } from "react-router-dom";
+import SERVER_API from "../api/serverAddress"
+import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTrash } from '@fortawesome/free-solid-svg-icons';
 
-import './AddDailyMenu.css'
+import "../css/AddDailyMenu.css";
 
 function AddDailyMenu() {
-    const params = useParams();
-    const defaultDish = { dish_id: -1, name: 'Welcome', description: null, image: image0 };
-    const { call, error, isLoading } = useApiStatus();
+  const defaultDish = {
+    dish_id: -1,
+    name: "Welcome",
+    description: null,
+    image: image0,
+  };
 
-    const [dailyMenu, setDailyMenu] = useState({ due_date: new Date().toISOString().split("T")[0], dishes: [] });
-    const [selectedDish, setSelectedDish] = useState(-1);
-    const [dishList, setDishList] = useState([]);
-    const [isEdit, setIsEdit] = useState(false);
+  const {call, error, isLoading, message, setMessage} = useApiStatus();
+  const params = useParams();
+  const navigate = useNavigate();
+  const isEditMode = !!params.id;
 
-    const changeHandler = (event) => {
-        setDailyMenu({ ...dailyMenu, [event.target.id]: event.target.value });
-    };
+  const [dailyMenu, setDailyMenu] = useState({due_date: new Date().toISOString().split("T")[0], dishes: []});
+  const [selectedDish, setSelectedDish] = useState(-1);
+  const [dishList, setDishList] = useState([]);
 
-    const dishSelectorHandler = (event) => {
-        setSelectedDish(event.target.value);
-    };
+  const changeHandler = (event) => {
+    setDailyMenu({ ...dailyMenu, [event.target.id]: event.target.value });
+  };
 
-    const loadDishes = async () => {
-        const dishes_from_server = await call({ callbackApi: dishApi.getDishes });
-        if (dishes_from_server) {
-            setDishList([defaultDish, ...dishes_from_server]);
-        }
-    };
+  const dishSelectorHandler = (event) => {
+    setSelectedDish(event.target.value);
+  };
 
-    // ברגע שאין דרך להפעיל פונקציה ידנית (למשל בקליק),
-    // useEffect הדרך היעילה להפעעיל בעליה של קומפוננטה היא
-    // עם מערך תלויות ריק
-    useEffect(() => {
-        loadDishes();
-        if(params.id){
-            setIsEdit(true)
-        }
-    }, [])  // מערך תלויות ריק - הפונקציה תרוץ פעם אחת לאחר הטעינה הראשונה של הקומפוננטה
-    // בפעם הראשונה בא הקומפוננטה מוצגת היוזאפקט נרשם
+  const getDishById = (dish_id) =>
+    dishList.find((dish) => dish.dish_id == dish_id) || null;
 
-    const addDish = () => {
-        console.log("selectedDish.dish_id ?", selectedDish);
-        if (selectedDish === null || selectedDish === -1) {
-            alert('cannot select this dish');
-            return;
-        }
+  const loadDishes = async () => {
+    const dishes_from_server = await call({ callbackApi: dishApi.getDishes });
+    if (dishes_from_server) {
+      setDishList([defaultDish, ...dishes_from_server]);
+    }
+  };
 
-        const index = dailyMenu.dishes.findIndex(dish => dish.dish_id == selectedDish);
-        if (index > -1) {
-            alert("dish already added");
-            return;
-        }
-        setDailyMenu({ ...dailyMenu, dishes: [...dailyMenu.dishes, getDishById(selectedDish)] });
-    };
+  const loadMenuById = async () => {
+    const response = await call({callbackApi: dailymenuApi.getMenuById, id: params.id});
+    if (response) {
+      setDailyMenu({due_date: response.due_date, dishes: response.dishes});
+    }
+  };
 
-    const getDishById = (dish_id) => {
-        return dishList.find(dish => dish.dish_id == dish_id) || null;
-    };
+  useEffect(() => {
+    loadDishes();
+    if (isEditMode) {
+      loadMenuById();
+    }
+  }, []);
 
-    const removeDish = (dish_id) => {
-        setDailyMenu({ ...dailyMenu, dishes: dailyMenu.dishes.filter(dish => dish.dish_id != dish_id) });
-    };
+  // הוספת מנה
+  const addDish = async () => {
+    if (selectedDish === null || selectedDish === -1) {
+      alert("לא ניתן לבחור את המנה הזו");
+      return;
+    }
 
-    const submitHandler = async (event) => {
-        console.log(event);
-        event.preventDefault(); // מונעים מהטופס לשלוח את הנתונים לשרת
+    const index = dailyMenu.dishes.findIndex((dish) => dish.dish_id == selectedDish);
+    if (index > -1) {
+      alert("המנה כבר נוספה");
+      return;
+    }
 
-        // 🔹 סינון הנתונים כדי לשלוח רק את השדות הקיימים בטבלה 🔹
-        const filteredMenu = {
-            due_date: dailyMenu.due_date,
-            dishes: dailyMenu.dishes.map(dish => dish.dish_id)
-        };
+    if (isEditMode) {
+      const response = await call({callbackApi: dailymenuApi.addDishToMenu, id: params.id, data: { dish_id: selectedDish }});
 
-        console.log("Filtered data before sending:", JSON.stringify(filteredMenu, null, 2));
+      if (response) {
+        setMessage("✅ מנה נוספה לתפריט!");
+        loadMenuById();
+      }
+    } else {
+      const dish = getDishById(selectedDish);
+      setDailyMenu({
+        ...dailyMenu,
+        dishes: [...dailyMenu.dishes, dish],
+      });
+    }
+  };
 
-        // שליחת הנתונים המסוננים לשרת
-        const response = await call({ callbackApi: dailymenuApi.createDailymenu, data: filteredMenu });
-        console.log('filteredMenu ', response);
-        if (response) {
-            setDailyMenu({ due_date: new Date().toISOString().split("T")[0], dishes: [] });
-            //עושים איפוס בגלל שאנחנו מכינים את הקומפוננטה לפעולה הבא
-        }
-    };
+  // מחיקת מנה
+  const removeDish = async (dish_id) => {
+    if (isEditMode) {
+      const response = await call({callbackApi: dailymenuApi.removeDishFromMenu, data: { menu_id: params.id, dish_id }});
+      if (response) {
+        setMessage("❌ מנה הוסרה מהתפריט");
+        loadMenuById();
+      }
+    } else {
+      setDailyMenu({...dailyMenu,dishes: dailyMenu.dishes.filter((dish) => dish.dish_id !== dish_id)});
+    }
+  };
 
-    if (isLoading) return <Spinner />;
+  // שליחה לשרת
+  const submitHandler = async (event) => {
+    event.preventDefault();
+    const filteredMenu = {due_date: dailyMenu.due_date,dishes: dailyMenu.dishes.map((dish) => dish.dish_id)};
 
-    return (
-        <form onSubmit={submitHandler} className="AddDailyMenu">
-            <h3>Create a menu for a day</h3>
-            {error && <h3>Error</h3>}
+    const response = isEditMode
+      ? await call({callbackApi: dailymenuApi.updateDailyMenu, id: params.id, data: filteredMenu})
+      : await call({callbackApi: dailymenuApi.createDailymenu, data: filteredMenu});
+
+    if (response) {
+      setMessage("✅ תפריט נשמר בהצלחה");
+      setDailyMenu({due_date: new Date().toISOString().split("T")[0],dishes: []});
+      if (isEditMode) {
+        window.setTimeout(() => {
+          navigate('/edit')
+        }, 2000)
+      }
+    }
+  };
+
+  if (isLoading) return <Spinner />;
+
+  return (
+    <form onSubmit={submitHandler} className="AddDailyMenu">
+      <h3>{isEditMode ? "עדכון תפריט קיים" : "יצירת תפריט חדש"}</h3>
+
+      {message && <div className="status-message success">{message}</div>}
+      {error && <div className="status-message error">{error}</div>}
+
+  
+      <div className="row">
             <DishSelector dishArr={dishList} fieldId="dish_id" value={selectedDish} onChange={dishSelectorHandler} />
-            <div className="row">
-                {isEdit == true ? <h3>{dailyMenu.due_date}</h3> : <InputField fieldId='due_date' label='Due date' type='date' value={dailyMenu.due_date} onChange={changeHandler} /> }
-                <div>
-                <button type="button" onClick={addDish} >ADD DISH</button>
-                    <h4>Selected dishes</h4>
-                    <ul className="selected-dishes">
-                        {dailyMenu.dishes.map(dish => (
-                            <li key={dish.dish_id}>{dish.name} <button type="button" title="remove dish" onClick={() => removeDish(dish.dish_id)}>X</button></li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
+        <InputField fieldId="due_date" label="בחרו תאריך לארוחה" type="date" value={dailyMenu.due_date} onChange={changeHandler}/>
+        <div>
+            <button type="button" onClick={addDish}> ➕ הוסף מנה </button>
+        </div>
+      </div>
 
-            <button type="submit">SAVE</button>
-        </form>
-    );
+      <h4>🍽️ מנות בתפריט:</h4>
+      <div className="table-container">
+        <table className="dish-table">
+          <thead>
+            <tr>
+              <th>שם מנה</th>
+              <th>תיאור</th>
+              <th>תמונה</th>
+              <th>הסר</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dailyMenu.dishes.map((dish) => (
+              <tr key={dish.dish_id}>
+                <td>{dish.name}</td>
+                <td>{dish.description || "—"}</td>
+                <td>
+                  <img
+                    src={`${SERVER_API}/images/${dish.image}`}
+                    alt={dish.name}
+                    style={{ width: "60px", borderRadius: "8px" }}
+                  />
+                </td>
+                <td>
+                  <button type="button" title="הסר מנה" onClick={() => removeDish(dish.dish_id)}>
+                     <FontAwesomeIcon icon={faTrash} />️
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button type="submit">💾 שמור תפריט</button>
+    </form>
+  );
 }
 
 export default AddDailyMenu;
+

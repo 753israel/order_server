@@ -1,0 +1,141 @@
+@keyframes borderPulse {
+  0% {
+    border-color: #4a90e2;
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.25);
+  }
+  50% {
+    border-color: #fbc02d;
+    box-shadow:
+      0 0 30px rgba(251, 192, 45, 0.65),
+      0 0 10px rgba(251, 192, 45, 0.4),
+      0 0 6px rgba(251, 192, 45, 0.2);
+  }
+  100% {
+    border-color: #4a90e2;
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.25);
+  }
+}
+
+.login {
+  margin: 10px auto;
+  padding: 10px 10px;
+  max-width: 320px; /*  הקטנה נוספת */
+  border: 2px solid #4a90e2;
+  border-radius: 12px;
+  background-color: #fffaf0;
+  animation: borderPulse 3s infinite;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* כותרת או הודעת שגיאה */
+.login h2 {
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: #c62828;
+  text-align: center;
+}
+
+/* טופס קומפקטי עם ריווח פנימי */
+.login form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+/* שדות הקלט */
+.login input {
+  padding: 6px 9px;
+  font-size: 13.5px;
+  border: 1px solid #000;       /*  מסגרת שחורה */
+  border-radius: 6px;
+  background-color: #f9f9f9;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease;
+  color: #000 !important;           /* צבע כהה יותר */
+  font-weight: bold;                /* הופך את הטקסט לעבה יותר */
+  font-size: 13px;                  /* מגדיל טיפה את הגופן */
+  text-shadow: 0px 1px 2px #ccc;    /* מוסיף צל לטקסט */
+}
+
+.login input:focus {
+  border-color: #000; /* גם בפוקוס שחור */
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.4); /* צל עדין */
+  outline: none;
+}
+
+/* תוספת קלה לטקסט מוסתר (placeholder) */
+.login input::placeholder {
+  color: #777;
+  font-style: italic;
+  opacity: 1;
+}
+
+/* עיצוב כפתור LOGIN */
+.login button {
+  margin: 6px 0 0 0;
+  padding: 9px 14px;
+  font-size: 14px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.login button:hover {
+  background-color: #fbc02d;
+  color: black;
+  box-shadow: 0 0 20px rgba(251, 192, 45, 0.6);
+  cursor: pointer;
+}
+
+
+button[type="submit"] {
+  background-color: #4a90e2;
+  color: white;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+  transition: all 0.3s ease;
+}
+
+button[type="submit"]:hover {
+  background-color: #fbc02d;
+  color: black;
+  box-shadow: 0 0 20px rgba(251, 192, 45, 0.6);
+  cursor: pointer;
+}
+
+input:-webkit-autofill {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}

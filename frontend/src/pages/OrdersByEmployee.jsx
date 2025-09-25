@@ -1,82 +1,112 @@
+
 import { useState, useEffect, useContext } from "react";
 import orderApi from "../api/orderApi";
-import AuthContext from "../context/AuthContext";
-import useApiStatus from "../hooks/useApiStatus";
-import OrderItem from '../components/OrderItem'
-import Spinner from '../components/Spinner'
-import '../components/OrderItem.css'
+import AuthContext from "../context/AuthContext"; // הקשר לאימות משתמש
+import useApiStatus from "../hooks/useApiStatus"; // hook לניהול טעינה, שגיאות והודעות
+import OrderItem from "../components/OrderItem"; // רכיב להצגת שורת הזמנה
+import Spinner from "../components/Spinner";
+import ConfirmModal from "../components/ConfirmModal"; // חלון אישור למחיקה
+import "../css/OrderItem.css";
 
 function OrdersByEmployee() {
-    const context = useContext(AuthContext)
-    const { call, error, setError, isLoading, message, setMessage } = useApiStatus();
-    const [orders, setOrders] = useState([]);
+  const context = useContext(AuthContext); // גישה למידע על העובד המחובר
 
-    const loadOrders = async (employee) => {
+  // ניהול סטטוס API: טעינה, שגיאה, הודעה
+  const { call, error, setError, isLoading, message, setMessage } = useApiStatus();
 
-        const orders = await call({ callbackApi: orderApi.ordersByEmployee, id: employee.employee_id });
-        setOrders(orders);
-    };
+  const [orders, setOrders] = useState([]); // רשימת ההזמנות
+
+  const [pendingDeleteId, setPendingDeleteId] = useState(null); // מזהה ההזמנה שממתינה למחיקה
+
+  // טעינת ההזמנות לעובד
+  const loadOrders = async (employee) => {
+    const data = await call({
+      callbackApi: orderApi.ordersByEmployee,
+      id: employee.employee_id
+    });
+    setOrders(data); // שמירת ההזמנות ב־state
+  };
+
+  // פתיחת המודל למחיקת הזמנה מסוימת
+  const requestDelete = (orderId) => {
+    setPendingDeleteId(orderId);
+  };
+
+  // אישור המחיקה בפועל
+  const confirmDelete = async () => {
+    const orderId = pendingDeleteId;
+    const result = await call({ callbackApi: orderApi.deleteOrder, id: orderId });
+
+    if (result) {
+      // מחיקה מוצלחת: סינון ההזמנה מהרשימה
+      setOrders(prev => prev.filter(o => o.order_id !== orderId));
+      setMessage("ההזמנה נמחקה בהצלחה ✅");
+    } else {
+      // מחיקה נכשלה: הצגת שגיאה
+      setError("מחיקת ההזמנה נכשלה ❌");
+      setMessage("אי אפשר למחוק מנה פחות מ־יומיים לפני תאריך היעד ❌");
+    }
+
+    setPendingDeleteId(null); // סגירת המודל
+  };
+
+  // ביטול המחיקה וסגירת המודל
+  const cancelDelete = () => {
+    setPendingDeleteId(null);
+  };
+
+  // טעינה ראשונית של ההזמנות
+  useEffect(() => {
+    const employee = context.getEmployee(); // קבלת העובד המחובר
+    if (employee) loadOrders(employee); // טעינת ההזמנות
+  }, [context]);
 
 
-    // 🗑️ פונקציית מחיקה
-    const deleteOrder = async (orderId) => {
-        const confirmed = window.confirm("האם אתה בטוח שברצונך למחוק את ההזמנה?");
-        if (!confirmed) return;
+  if (isLoading) return <Spinner />;
 
-        const result = await call({ callbackApi: orderApi.deleteOrder, id: orderId });
 
-        if (result !== null) {
-            // מסירים מהמערך המקומי
-            setOrders(prev => prev.filter(order => order.order_id !== orderId));
-            setMessage("ההזמנה נמחקה בהצלחה ✅");
-        } else {
-            setError("מחיקת ההזמנה נכשלה ❌");
-            setMessage("אי אפשר למחוק מנה פחות מ־יומיים לפני תאריך היעד ❌");
-        }
-    };
+  return (
+    <div>
+      <h3 className="order-table">סיכום הזמנות של העובד</h3>
 
-    useEffect(() => {
-        const employee = context.getEmployee();
-        if(employee){
-            loadOrders(employee);
-        }
+      <div style={{ height: '60vh', overflowY: "auto" }}>
+        <table className="order-table">
+          <thead>
+            <tr>
+              <th>שם מנה</th>
+              <th>תמונה</th>
+              <th>תאריך יצירה</th>
+              <th>תאריך יעד</th>
+              <th>שעת יעד</th>
+              <th>מחיר</th>
+              <th>הסר</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map(order => (
+              <OrderItem
+                key={order.order_id}
+                order={order}
+                onRequestDelete={() => requestDelete(order.order_id)} // פתיחת המודל למחיקה
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-    }, [context]);
+      {/* הודעות מערכת */}
+      {message && <div className="message">{message}</div>}
+      {error && <div className="error">{error}</div>}
 
-    if (isLoading) return <Spinner />;
-
-    return (
-        <div>
-            <h2>סיכום הזמנות של העובד</h2>
-            <div style={{height:'60vh', overflowY:"auto"}}>
-                <table className="order-table">
-                    <thead>
-                        <tr>
-                            <th>שם מנה</th>
-                            <th>תמונה</th>
-                            <th>תאריך יצירה</th>
-                            <th>תאריך יעד</th>
-                            <th>שעת יעד</th>
-                            <th>מחיר</th>
-                            <th>פעולה</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {orders.map(order => (
-                            <OrderItem
-                                key={order.order_id}
-                                order={order}
-                                onDelete={deleteOrder} // ← מעבירים את המחיקה לרכיב
-                            />
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {message && <div className="message">{message}</div>}
-            {error && <div className="error">{error}</div>}
-        </div>
-    );
+      {/* מודל אישור למחיקה */}
+      <ConfirmModal
+        isOpen={pendingDeleteId !== null} // נפתח רק אם יש מזהה למחיקה
+        message="האם אתה בטוח שברצונך למחוק את ההזמנה?"
+        onConfirm={confirmDelete} // פעולה למחיקה
+        onCancel={cancelDelete} // ביטול
+      />
+    </div>
+  );
 }
 
 export default OrdersByEmployee;

@@ -1,8 +1,11 @@
-import "./Spinner.css"
+import "../css/Spinner.css"
 function Spinner(){
 
     return(
-        <span className="loader"></span>
+        <div className="spinner-container">
+
+            <span className="loader"></span>
+        </div>
     )
 }
 

@@ -10,11 +10,11 @@ import EditDish from './pages/EditDish'
 import DishList from './pages/DishList'
 import OrdersByEmployee from './pages/OrdersByEmployee'
 import OrdersByDate from './pages/OrdersByDate'
-import './App.css'
-import './pages/Home.css'
 import AddOrder from './pages/AddOrder'
 import AddDailyMenu from './pages/AddDailyMenu'
 import Edit from './pages/Edit'
+import './App.css'
+import './css/Home.css'
 
 function App() {
   const context = useContext(AuthContext)
@@ -25,8 +25,9 @@ function App() {
       <h2>Welcome {context.getFullName()} to Better Time for Lunch</h2>
 
 
+
       <Routes>
-        <Route path='/login' element={<Login/>}/>
+        <Route path='/login' element={<Home><Login/></Home>}/>
         <Route path='/register' element={<Register/>}/>
         <Route path='/orders_by_employee' element={<OrdersByEmployee/>}/>
         <Route path='/add-dish' element={<AddDish/>}/>
@@ -36,9 +37,6 @@ function App() {
         <Route path='/edit-daily-menu/:id' element={<AddDailyMenu/>}/>
         <Route path='/dish-list' element={<DishList/>}/>
         <Route path='/orders_by_date' element={<OrdersByDate/>}/>
-        {/* AddOrder  הפעלת הפונקציה */}
-        {/* dishList  והעברת הפרמטר */}
-        {/* dishArr עם הערך של המערך */}
         <Route path='/add-order' element={<AddOrder/>}/>
         <Route path='/' element={<Home/>}/>
       </Routes>
@@ -47,4 +45,4 @@ function App() {
 }
 
 
-export default App;
+export default App

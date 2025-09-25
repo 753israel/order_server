@@ -1,0 +1,113 @@
+git status
+ -> fatal: not a git repository (or any of the parent directories): .git
+ // no repository
+
+// git רק פעם אחת אחרי ההתקנה של 
+git config --global user.email "dima@gmail.com"
+
+
+ create git repository (1 time):
+ git init
+  -> Initialized empty Git repository in ....
+
+  // לבדוק מה מצב הקבצים בגיט
+  git status
+
+  // repository כדי לא לכלול קבצים ב
+  // נוסיף את הקבצים והספריות לקובץ
+  .gitignore
+
+  // הוספה לגרסה
+  git add <FILE_NAME>
+  git add .
+
+//https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History
+// לשמור גרסה - יצירה של גרסה
+git commit -m " description for the changes"
+
+// רשימת הגרסאות
+git log
+// רשימת גרסאות ולכל גרסה את רשימת הקבצים
+git log --name-only 
+
+// branch יצירת
+git branch <BRANCH_NAME>
+
+//branch הצגת רשימת כל ה
+// מציין בכוכבית את הנוכחי
+git branch --list
+
+// brange ל branch העתקת שינויים מ
+// מעבר ליעד - שיקבל את השינויים
+git checkout main
+
+// copy changes from order_branch to main branch
+git merge order_branch
+
+
+Database
+RDBMS (SQL, DML, DDL): mysql, postgres, sqlite  (using manual / sqlAlchemy)
+No-SQL: mongodb, firebase(realtime, firestore)
+
+NodeJS
+npm - nodeJs מנהל גרסאות של ספריות ומריץ את 
+npx - JS יודע להריץ סקריפט - קוד בספריה של  
+
+React Project
+  npx create-vite@latest        // מריץ סקריפט ליצירת סביבת פיתוח של ריאקט
+  Ok to proceed? (y) y          // האם להוריד את הסקריפט מהאינטרנט
+  Project name: frontend        // השם של הספריה
+  Select a framework: React     // באיזו סביבת פיתוח
+  Select a variant: JavaScript  // באיזו שפה
+
+- vite output:
+  cd frontend
+  npm install
+  npm run dev  - להריץ את ריאקט
+
+ npm run build - מכינה קבצים לריצה
+
+ react-router-dom התקנת ספריה
+ npm install react-router-dom
+
+Python project:
+יצירה של סביבה וירטואלית
+python -m venv FOLDER_NAME
+הפעלה/כניסה של הסביבה הוירטואלית
+cd FOLDER_NAME
+cd Scripts
+activate.bat
+יציאה מהסביבה הוירטואלית
+deactivate
+
+
+https הגדרות
+https://docs.openssl.org/master/man1/openssl-req/#options
+
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes
+openssl - תוכנה לטיפול בהצפנה
+req - certificate טיפול ב
+x509 - certification תקן של מבנה קובץ 
+-newkey - צור מפתח חדש
+rsa:4096 - המפתח חדש יהיה באמצעות  שם אלגוריתם ההצפנה : חוזק
+-keyout - שם קובץ המפתח הפרטי
+-out - certification שם קובץ ה 
+-days - כמות הימים שהסרטיפיקציה בתוקף
+-nodes - האם להצפין את קובץ המפתח
+
+כשמריצים את אופנס.ס.ל יופיעו השאלות הבאות:
+Country Name (2 letter code) []:il
+State or Province Name (full name) []:Israel
+Locality Name (eg, city) []:Tel Aviv
+Organization Name (eg, company) []:bl corp ldt
+Organizational Unit Name (eg, section) []:production
+Common Name (eg, fully qualified host name) []:localhost
+Email Address []:aaa@mail.com
+
+app.run להוסיף פרמטר ל 
+ssl_context=('cert.pem', 'key.pem')
+app.run(ssl_context=('cert.pem', 'key.pem'), host=server_ip)  # מריץ את פלאסק
+
+בפעם הראשונה צריך לגשת ישירות לשרת דרך הדפדפן
+נקבל הודעה שהחיבור אינו בטוח
+net::ERR_CERT_AUTHORITY_INVALID

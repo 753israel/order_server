@@ -13,36 +13,60 @@ const getDailyMenuBydate = async({token, id}) =>{
         headers:{Authorization: `Bearer ${token}`}
     })
 }
+
 const getAllDailyMenu = async({token}) =>{
     return await fetch(`${SERVER_API}/api/dailymenus/`, {
         headers:{Authorization: `Bearer ${token}`}
     })
 }
+
+const addDishToMenu = async ({ token, id, data }) => {
+  const { dish_id } = data;
+  return await fetch(`${SERVER_API}/api/dailymenus/${id}/add-dish`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ dish_id })
+  });
+};
+
+const updateDailyMenu = async ({ token, id, data }) => {
+  return await fetch(`${SERVER_API}/api/dailymenus/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(data)
+  });
+};
+
+const removeDishFromMenu = async ({ token, data }) => {
+  const { menu_id, dish_id } = data;
+  return await fetch(`${SERVER_API}/api/dailymenus/${menu_id}/remove-dish/${dish_id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+};
+
+const getMenuById = async ({ token, id }) => {
+  return await fetch(`${SERVER_API}/api/dailymenus/${id}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+};
+
 const dailymenuApi = {
     createDailymenu,
     getDailyMenuBydate,
-     getAllDailyMenu
+    getAllDailyMenu,
+    getMenuById,
+    addDishToMenu,
+    updateDailyMenu,
+    removeDishFromMenu
 }
 
 export default dailymenuApi
-/*
-    // כתובת ה-API של השרת המקומי (שנמצא על localhost עם פורט 5000)
-const SERVER_API = "http://127.0.0.1:5000";
 
-// פונקציה אסינכרונית ליצירת תפריט יומי חדש בשרת
-const createDailymenu = async (dailymenu) => {
-    return await fetch(`${SERVER_API}/api/dailymenus`, { // שולח בקשת POST לכתובת /api/dailymenus בשרת
-        method: "POST", // מציין שסוג הבקשה הוא POST, כלומר שליחת נתונים
-        headers:{'Content-Type':'application/json'}, // מגדיר את סוג הנתונים כ-JSON
-        body: dailymenu // התוכן שנשלח בבקשה - המידע על התפריט היומי
-    })
-}
 
-// יצירת אובייקט בשם dailymenuApi שמכיל את הפונקציה createDailymenu
-const dailymenuApi = {
-    createDailymenu
-}
-
-// מייצא את האובייקט dailymenuApi כדי שניתן יהיה להשתמש בו בקובצי JavaScript אחרים
-export default dailymenuApi;
-*/

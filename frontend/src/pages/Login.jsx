@@ -5,6 +5,7 @@ import InputField from '../components/InputField';
 import userApi from '../api/userApi';
 import useApiStatus from '../hooks/useApiStatus';
 import Spinner from '../components/Spinner';
+import '../css/Login.css'
 
 // פונקציה להצפנת הסיסמה (SHA-256)
 async function hashPassword(password) {
@@ -19,7 +20,7 @@ async function hashPassword(password) {
 function Login() {
     const context = useContext(AuthContext)
     const navigate = useNavigate();
-    const { call, error, setError, isLoading } = useApiStatus();
+    const { call, error, setError, isLoading, message } = useApiStatus();
     const [user, setUser] = useState({ email: '', password: '' });
 
     const changeHandler = (event) => {
@@ -46,12 +47,9 @@ function Login() {
             // token : 4d4y784rty74f7r4f0r78w
             sessionStorage.setItem("token", response.token)
             context.login(response.employee)
-
-            console.log("response from login", response);
-
             setUser({ email: '', password: '' });
             setError('');
-            navigate(response.role === 'cheff' ? '/add-dish' : '/add-order');
+            navigate("/");
         } else {
             setError('Incorrect email or password');
         }
@@ -60,11 +58,12 @@ function Login() {
     if (isLoading) return (<Spinner />);
 
     return (
-        <div>
-            <h4>{error}</h4>
+        <div className='login'>
+            {message && <h2 className="form-message success">{message}</h2>}
+            {error && <h2 className="form-message error">{error}</h2>}
             <form onSubmit={loginHandler}>
-                <InputField fieldId='email' label='Email' type='email' placeholder="Enter your email" value={user.email} onChange={changeHandler} />
-                <InputField fieldId='password' label='Password' type='password' placeholder="Enter your password" value={user.password} onChange={changeHandler} />
+                <InputField  fieldId='email' label='Email' type='email' placeholder="Enter your email" value={user.email} onChange={changeHandler} />
+                <InputField  fieldId='password' label='Password' type='password' placeholder="Enter your password" value={user.password} onChange={changeHandler} />
                 <button type="submit">LOGIN</button>
             </form>
         </div>

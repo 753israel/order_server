@@ -1,0 +1,84 @@
+.add-order{
+    display: flex;
+    justify-content: space-around;
+}
+.add-order .fields{
+    display: flex;
+    flex-direction: column;
+    width: 25vw;
+}
+
+.add-order-form {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+  background-color: #fcfcfc;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #ddd;
+}
+
+.form-section {
+  display: grid;
+  gap: 15px;
+}
+
+.dish-preview {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.dish-image {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 5px #aaa;
+}
+
+.actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  padding: 10px 16px;
+  background-color: #007BFF;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+.fields label {
+  font-size: 1.2rem;             /* טקסט מעט גדול יותר */
+  font-weight: bold;             /* הדגשה */
+  color: gold;
+  text-shadow: 3px 3px 10px rgba(0, 0, 0, 1);
+  padding: 0;                    /* אין רקע לבן – אז מסירים ריווח פנימי */
+  background-color: transparent; /*  שקוף – אין רקע */
+  border-radius: 0;              /* מסירים פינות מעוגלות */
+  display: inline-block;
+  direction: rtl; /* מסדר את הסדר של האלמנטים לפי שפות RTL */
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}

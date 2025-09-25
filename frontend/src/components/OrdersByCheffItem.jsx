@@ -1,5 +1,6 @@
-import './OrdersByCheffItem.css'
 import SERVER_API from "../api/serverAddress"
+
+
 function OrdersByCheffItem({ dish, quantity }) {
   if (!dish) {
     return (

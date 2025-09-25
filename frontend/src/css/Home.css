@@ -1,0 +1,156 @@
+* { /* בוחר את כל האלמנטים במסמך */
+  padding: 0; /* מאפס את כל הריווח הפנימי */
+  box-sizing: border-box; /* כולל padding ו-border בתוך הרוחב/גובה */
+}
+
+/* @keyframes changeBackground {
+  0% { background-color: yellow; }
+  50% { background-color: blue; }
+  100% { background-color: white; }
+} */ /* אנימציית רקע לדוגמה שמושבתת */
+
+:root { /* משתנים גלובליים למסמך */
+  --index: calc(1vw + 1vh); /* משתנה גודל יחסי לפי רוחב + גובה החלון */
+  --transition: cubic-bezier(0.1, 0.7, 0, 1); /* עקום התאוצה לאנימציות */
+}
+
+.wrapper { /* קונטיינר מרכזי לתצוגה */
+  display: flex; /* מאפשר יישור גמיש של הילדים */
+  align-items: center; /* מרכז אנכית */
+  justify-content: center; /* מרכז אופקי */
+  height: 70%; /* גובה 70% מהאלמנט ההורה */
+  margin-top: 2vh; /* ריווח מלמעלה ביחס לגובה המסך */
+}
+
+.items { /* קונטיינר לפריטי האקורדיון */
+  display: flex; /* מציג את הפריטים בשורה */
+  gap: 0.4rem; /* ריווח אחיד בין הפריטים */
+  perspective: calc(var(--index) * 35); /* עומק תלת-ממדית לתצוגה */
+  margin-top: 1.8vh; /* מרווח נוסף מעל לפריטים */
+}
+
+.item { /* כל פריט בנפרד */
+  width: calc(var(--index) * 3); /* רוחב יחסי לגודל המסך */
+  height: calc(var(--index) * 12); /* גובה יחסי לגודל המסך */
+  background-color: #222; /* רקע אפור כהה */
+  background-size: cover; /* מותאם כולו בתוך האלמנט */
+  background-position: center; /* תמונת רקע ממורכזת */
+  cursor: pointer; /* משנה לסמן יד בשעת ריחוף */
+  filter: grayscale() brightness(0.5); /* אפקט גווני אפור + חצי בהירות */
+  transition:
+    transform 1.25s var(--transition), /* אנימציית הזזה תלת-ממדית */
+    filter 3s var(--transition),        /* אנימציית שינוי פילטר */
+    width 1.25s var(--transition);      /* אנימציית שינוי רוחב */
+  will-change: transform, filter; /* מייעץ לדפדפן לבצע אופטימיזציה */
+}
+
+.items .item:hover { /* כאשר מרחפים מעל פריט */
+  filter: inherit; /* מחזיר את הפילטר לברירת מחדל */
+  transform: translateZ(calc(var(--index) * 10)); /* מקרב אל הצופה */
+}
+
+.item::before,
+.item::after { /* פסי אפקט משני צידי הפריט */
+  content: ""; /* יוצר אלמנט ריק */
+  position: absolute; /* מיקום מוחלט בתוך ההורה */
+  height: 100%; /* גובה מלא של הפריט */
+  width: 20px; /* רוחב קבוע */
+  right: calc(var(--index) * -1); /* הזזה למיקום מחוץ לפריט מצד ימין */
+}
+
+.item::after {
+  left: calc(var(--index) * -1); /* הזזה למיקום מחוץ לפריט מצד שמאל */
+}
+
+/* Right */ /* סידור אלמנטים שמימין לפריט הפעיל */
+.items .item.item:hover + * {
+  filter: inherit; /* מאפס פילטר */
+  transform: translateZ(calc(var(--index) * 8.5)) rotateY(35deg); /* תלת-ממד וסטייה ימינה */
+  z-index: -1; /* שולח מעט אחורה */
+}
+
+.items .item.item:hover + * + * {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 5.6)) rotateY(40deg);
+  z-index: -2;
+}
+
+.items .item.item:hover + * + * + * {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 2.4)) rotateY(30deg);
+  z-index: -3;
+}
+
+.items .item.item:hover + * + * + * + * {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 0.6)) rotateY(14deg);
+  z-index: -4;
+}
+
+/* Left */ /* סידור אלמנטים שמשמאל לפריט הפעיל */
+.items .item:has(+ :hover) {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 8.5)) rotateY(-35deg); /* סטייה שמאלה */
+}
+
+.items .item:has(+ * + :hover) {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 5.6)) rotateY(-40deg);
+}
+
+.items .item:has(+ * + * + :hover) {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 2.4)) rotateY(-30deg);
+}
+
+.items .item:has(+ * + * + * + :hover) {
+  filter: inherit;
+  transform: translateZ(calc(var(--index) * 0.6)) rotateY(-14deg);
+}
+
+.items .item:active,
+.items .item:focus { /* במצב לחיצה או קבלת פוקוס */
+  width: 28vw; /* רוחב מורחב */
+  filter: inherit; /* אפס פילטר */
+  z-index: 100; /* מעל כולם */
+  transform: translateZ(calc(var(--index) * 10)); /* מקרב אל הצופה */
+  margin: 0 0.45vw; /* ריווח אופקי סביב */
+}
+
+@keyframes popUp { /* אנימציית קפיצה וכניסה */
+  from {
+    transform: scale(0.9); /* מתחיל ב-90% גודל */
+    opacity: 0; /* מתחיל שקוף */
+  }
+  to {
+    transform: scale(1); /* מסיים בגודל רגיל */
+    opacity: 1; /* מסיים גלוי */
+  }
+}
+
+.dynamic-heading { /* עיצוב כותרת דינמית */
+  font-family: 'Segoe UI', sans-serif; /* גופן מודרני */
+  font-size: 3.5vh; /* גודל טקסט תלוי גובה המסך */
+  text-align: center; /* טקסט ממורכז */
+  background-color: #1d3f91; /* רקע כחול כהה */
+  padding: 20px; /* ריווח פנימי */
+  border-radius: 12px; /* קיצוצי פינות מעוגלות */
+  color: transparent; /* שקוף כדי להציג רקע כתוכן */
+  background-image: linear-gradient(to bottom, #ffffff, #f6c25b); /* גרדיינט לבן-זהוב */
+  -webkit-background-clip: text; /* חיתוך רקע לטקסט בוובקיט */
+  background-clip: text; /* חיתוך רקע לטקסט בדפדפנים אחרים */
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35); /* צל קללת הטקסט */
+  animation: fadeIn 1s ease-out forwards; /* אנימציית fadeIn בטעינה */
+  margin-bottom: 5px; /* ריווח בתחתית הכותרת */
+}
+
+@keyframes fadeIn { /* אנימציית fade-in לכותרת */
+  from {
+    opacity: 0; /* מתחיל שקוף */
+    transform: scale(0.95); /* מתחיל קצת מוקטן */
+  }
+  to {
+    opacity: 1; /* מסיים גלוי */
+    transform: scale(1); /* מסיים בגודל רגיל */
+  }
+}

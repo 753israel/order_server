@@ -1,0 +1,126 @@
+.AddDailyMenu{
+
+}
+
+.AddDailyMenu > .selected-dishes{
+    height: 55vh;
+    overflow-y: auto;
+    list-style: none;
+}
+.AddDailyMenu > .row{
+    display: flex;
+    gap: 1rem;
+}
+
+.AddDailyMenu > .table-container{
+  height: 28vh;
+  overflow-y: auto;
+}
+
+.dish-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+
+}
+
+.dish-table th, .dish-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+@keyframes waveBackground {
+  0%   { background-color: #bfc4b9; }
+  33%  { background-color: #cdd5bb; }
+  66%  { background-color: #dbe5bd; }
+  100% { background-color: #bfc4b9; }
+}
+
+.dish-table th {
+  animation: waveBackground 3s infinite ease-in-out;
+  color: #1e3a8a; /* צבע טקסט */
+}
+
+.dish-table img {
+  max-height: 60px;
+}
+
+.dish-table img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease;
+}
+
+.dish-table img:hover {
+  transform: scale(1.1);
+}
+
+.dish-table img {
+  border: 2px solid #1e3a8a;
+}
+
+.row label {
+  font-size: 1.2rem;             /* טקסט מעט גדול יותר */
+  font-weight: bold;             /* הדגשה */
+  color: #f0e7b0;
+  text-shadow: 3px 3px 10px rgba(0, 0, 0, 1);
+  padding: 0;                    /* אין רקע לבן – אז מסירים ריווח פנימי */
+  background-color: transparent; /*  שקוף – אין רקע */
+  border-radius: 0;              /* מסירים פינות מעוגלות */
+  display: inline-block;
+  direction: rtl; /* מסדר את הסדר של האלמנטים לפי שפות RTL */
+}
+
+input[type="date"] {
+  background-color: #9099aa; /* אפור בהיר שמקפיץ לבן */
+}
+
+
+.AddDailyMenu >h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #c62828;
+  text-align: center;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.status-message {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* הודעת הצלחה */
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* הודעת שגיאה */
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+button[type="button"] {
+  background-color: #4a90e2;
+  color: white;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+  transition: all 0.3s ease;
+}
+
+button[type="button"]:hover {
+  background-color: #fbc02d;
+  color: black;
+  box-shadow: 0 0 20px rgba(251, 192, 45, 0.6);
+  cursor: pointer;
+}

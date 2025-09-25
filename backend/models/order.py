@@ -1,4 +1,4 @@
-from sqlalchemy import Integer,ForeignKey
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
 from backend.database import db
 from backend.models.dish import Dish
@@ -13,7 +13,7 @@ class Order(db.Model):
     due_hour = db.Column(db.Time, nullable=False)
     dish_id = db.Column(db.Integer, ForeignKey('dishes.dish_id'), nullable=False)
     dish = relationship("Dish", back_populates="orders")
-    price = db.Column(db.Numeric(10,2), nullable=False)
+    price = db.Column(db.Numeric(10,2), nullable=False)  # מ-10 עד 99,ושתי ספרות
 
     def to_dict(self):
         order_dict = {}
@@ -36,6 +36,7 @@ class Order(db.Model):
         due_hour = order_dict["due_hour"]
         dish_id = order_dict["dish_id"]
         price = order_dict["price"]
-        return Order(order_id=order_id, employee_id=employee_id, create_date=create_date, due_date=due_date,
-                     due_hour=due_hour, dish_id=dish_id, price=price)
+        return Order(order_id=order_id, employee_id=employee_id, create_date=create_date,
+                     due_date=due_date,due_hour=due_hour, dish_id=dish_id, price=price)
+
 

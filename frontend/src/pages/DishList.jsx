@@ -1,12 +1,12 @@
-import {useEffect, useState} from 'react'
+import { useState} from 'react'
 import DishItem from "../components/DishItem";
 import InputField from "../components/InputField";
 import useApiStatus from "../hooks/useApiStatus";
-import dishApi from '../api/dishApi';
 import dailymenuApi from '../api/dailymenuApi';
 import Spinner from '../components/Spinner';
-
-import './DishList.css'
+import '../css/OrderItem.css'
+import '../css/DishList.css'
+import "../css/AddDailyMenu.css";
 
 function DishList() {
     const { call, error, isLoading } = useApiStatus()
@@ -15,9 +15,6 @@ function DishList() {
 
 
     const loadDailymenu = async() => {
-        if(date.length === 0){
-            alert('please select a date')
-        }
         const response = await call({callbackApi:dailymenuApi.getDailyMenuBydate, id:date})
         console.log("get daily menu by date", response)
         if(response){
@@ -33,17 +30,28 @@ function DishList() {
 
     return (
         <div>
-            {error && <h3>{error}</h3>}
-                <label>Select date</label>
-                <InputField fieldId='due_date' label='Due date' type='date' value={date} onChange={event => setDate(event.target.value)} />
-                <button onClick={loadDailymenu}>Show menu for day</button>
-                <div className="dish-list">
-                    <div className="selected-dishes">
-                        {dailymenu && <div>
-                        {dailymenu.dishes.map((dish) => <DishItem key={dish.dish_id} dish={dish} />)}
-                        </div>}
-                    </div>
-                </div>
+            {error && <div className="status-message error">{error}</div>}
+              <div className="orders-row">
+                <InputField fieldId='due_date' label="בחירת תאריך"  type='date' value={date} onChange={event => setDate(event.target.value)} />
+                <button type="button" onClick={loadDailymenu}>לחץ לצפייה בתפריט היומי 🍽️</button>
+              </div>
+            <div className="orders-row">
+                <h2>סיכום הזמנות לאותו תפריט  🍽️</h2>
+            </div>
+            <div style={{height:'60vh', overflowY:"auto"}}>
+                <table className="order-table">
+                    <thead>
+                        <tr>
+                            <th>שם מנה</th>
+                            <th>תיאור</th>
+                            <th>תמונה</th>
+                        </tr>
+                    </thead>
+                        <tbody>
+                            {dailymenu &&  dailymenu.dishes.map((dish) => <DishItem key={dish.dish_id} dish={dish} />)}
+                        </tbody>
+                </table>
+            </div>
         </div>
     )
 }

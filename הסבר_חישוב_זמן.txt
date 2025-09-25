@@ -1,0 +1,184 @@
+const formatDate = () => {
+  // פונקציה שמחזירה תאריך בפורמט עברי
+
+  const date = new Date(selectedDate);
+  // יוצרת אובייקט תאריך חדש מתוך המשתנה selectedDate
+
+  const offset = date.getTimezoneOffset() * 60000;
+  // מחשבת את ההפרש בין זמן מקומי ל־UTC בדקות, וממירה אותו למילישניות
+
+  const israelTime = new Date(date.getTime() - offset);
+  // מתקנת את הזמן ל־UTC על ידי החסרת ההפרש, כדי לקבל תוצאה עקבית
+
+  return israelTime.toLocaleDateString('he', 'il');
+  // מחזירה את התאריך בפורמט עברי לפי אזור ישראל (לדוגמה: 19.9.2025)
+};
+
+// מתודה כללית לפורמט תאריך + שעה
+const formatDateTime = (isoString) => {
+  const date = new Date(isoString);
+
+  return new Intl.DateTimeFormat('he-IL', {
+    timeZone: 'Asia/Jerusalem',
+    year:   'numeric',
+    month:  'numeric',
+    day:    'numeric',
+    hour:   '2-digit',
+    minute: '2-digit'
+  }).format(date);
+};
+
+// מתודה ייעודית רק לתאריך (ללא שעה)
+const formatDate = (isoString) => {
+  const date = new Date(isoString);
+
+  return new Intl.DateTimeFormat('he-IL', {
+    timeZone: 'Asia/Jerusalem',
+    year:  'numeric',
+    month: 'numeric',
+    day:   'numeric'
+  }).format(date);
+};
+
+
+import { useState } from 'react';
+
+function OrdersByDate() {
+  // 1. state רק עם YYYY-MM-DD
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().split('T')[0]
+  );
+  // ... שאר ה-state וה-hooks שלך
+
+  const parseLocalDate = (dateStr) => {
+    const [year, month, day] = dateStr.split('-');
+    return new Date(year, month - 1, day);
+  };
+
+  const formatDate = (date) =>
+    new Intl.DateTimeFormat('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      year:   'numeric',
+      month:  'numeric',
+      day:    'numeric'
+    }).format(date);
+
+  const formatTime = (date) =>
+    new Intl.DateTimeFormat('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      hour:   '2-digit',
+      minute: '2-digit'
+    }).format(date);
+
+  // … searchOrders, changeHandler, rendering של ה-Spinner וכו'
+
+  // מחשב הפעם הנוכחית בישראל
+  const now = new Date();
+
+  return (
+    <div>
+      {/* … כותרות, טפסים */}
+      <h4>
+        סיכום הזמנות לתאריך {formatDate(parseLocalDate(selectedDate))}
+        {' '}ב־{formatTime(now)} 🍽️
+      </h4>
+      {/* … טבלה של ההזמנות */}
+    </div>
+  );
+}
+
+export default OrdersByDate;
+
+
+# הסבר מפורט על החישוב
+`const offset = date.getTimezoneOffset() * 60000;` ממיר את הפרש הזמנים בין UTC לזמן המקומי ממספר דקות למספר מילישניות, כדי שנוכל “לתקן” את ה־timestamp בלאקית (epoch) המוחזרת על ידי `date.getTime()`.
+
+---
+
+## 1. מה זה getTimezoneOffset
+- מחזיר את הפרש הזמן בין UTC לזמן המקומי בדקות.
+- ערך חיובי: הזמן המקומי מאחרי UTC.
+- ערך שלילי: הזמן המקומי מקדים את UTC.
+
+## 2. מדוע מכפילים ב־60000
+- 1 דקה = 60 שניות
+- 1 שניה = 1000 מילישניות
+- לכן 1 דקה = 60 × 1000 = 60000 מילישניות
+
+## 3. הנוסחה המלאה
+```
+offsetInMilliseconds = date.getTimezoneOffset() * 60000
+```
+מתמטית:
+\[
+\text{offset(ms)} = \bigl(\text{UTC – Local (min)}\bigr) \times 60 \times 1000
+\]
+
+## 4. דוגמה מתמטית מלאה
+```js
+// נניח שאנחנו בישראל בקיץ (GMT+3)
+const date = new Date('2025-09-19T00:00:00Z');
+
+// 1. הפרש הדקות
+//    ישראל מקדימה את UTC בשלוש שעות → getTimezoneOffset() מחזיר -180
+const minutesOffset = date.getTimezoneOffset();
+// minutesOffset = -180
+
+// 2. המרת הדקות למילישניות
+const offset = minutesOffset * 60000;
+// offset = -180 × 60000 = -10,800,000 מילישניות
+
+// 3. נקודת הזמן ב־epoch (במילישניות) לפי UTC
+const utcMs = date.getTime();
+// utcMs = 1695072000000  (00:00 UTC, 19/9/2025)
+
+// 4. “תיקון” השעה – הוספת 3 שעות (החסרת -10.8 מיליון מ״ש = הוספה)
+const localMs = utcMs - offset;
+// localMs = 1695072000000 - (−10800000)
+// localMs = 1695082800000
+
+// 5. יצירת אובייקט Date חדש עם השעה המקומית
+const israelTime = new Date(localMs);
+console.log(israelTime.toString());
+// Fri Sep 19 2025 03:00:00 GMT+0300 (Israel Daylight Time)
+```
+
+בפועל קיבלנו 03:00 כי הוספנו 3 שעות לשעה שהגיעה כ־00:00 UTC.
+
+---
+
+**לסיכום**
+- `date.getTimezoneOffset()` מחזיר דק׳ של UTC–Local.
+- כפל ב־60000 ממיר דק׳ למ״ש.
+- על ידי `date.getTime() - offset` משיגים את השעה המקומית המדויקת במילישניות.
+
+# למה משתמשים ב-60000
+
+כי `getTimezoneOffset()` מחזיר הפרש בדקות, ו-`date.getTime()` עובד במילישניות. לכן צריך להמיר דקות למילישניות:
+
+- 1 שניה = 1,000 מילישניות
+- 1 דקה = 60 שניות
+- 1 דקה = 60 × 1,000 = 60,000 מילישניות
+
+---
+
+## דוגמה פשוטה
+
+נניח שיש לך `offsetInMinutes = 15` (רק לדוגמה):
+```js
+const offsetInMinutes = 15;
+const offsetInMs = offsetInMinutes * 60000;
+// offsetInMs = 15 × 60000 = 900000 מילישניות
+```
+
+זה מאפשר לך לקחת את ההפרש ב-`date.getTimezoneOffset()` ולהשתמש בו באותו היחס של ה-timestamp שמוחזר ב־`date.getTime()` (שהוא גם במילישניות).
+
+---
+
+## עוד מה שחשוב לדעת
+
+- ברגע שהמרת דקות למילישניות, אפשר לתקן או להזיז את זמן ה-epoch שלך (מספר המילישניות מאז 1.1.1970).
+- במקום לחשב ידנית, אתה יכול גם להשתמש ב־`Intl.DateTimeFormat` עם `timeZone: 'Asia/Jerusalem'` ולוותר לגמרי על החישוב הזה.
+- לספריות מתקדמות שמטפלות ב־time zones אוטומטית (כולל קיץ/חורף), שווה לבדוק `date-fns-tz` או `luxon`.
+
+אם אתה רוצה לראות דוגמה מלאה עם `Intl.DateTimeFormat` במקום ה-offset, אני יכול להראות לך.
