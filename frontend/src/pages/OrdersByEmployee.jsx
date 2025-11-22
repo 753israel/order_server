@@ -41,10 +41,19 @@ function OrdersByEmployee() {
       // מחיקה מוצלחת: סינון ההזמנה מהרשימה
       setOrders(prev => prev.filter(o => o.order_id !== orderId));
       setMessage("ההזמנה נמחקה בהצלחה ✅");
+
+      window.setTimeout(() => {
+          setMessage(null);
+      }, 3000);
     } else {
       // מחיקה נכשלה: הצגת שגיאה
       setError("מחיקת ההזמנה נכשלה ❌");
       setMessage("אי אפשר למחוק מנה פחות מ־יומיים לפני תאריך היעד ❌");
+
+      window.setTimeout(() => {
+          setError(null);
+          setMessage(null);
+      }, 3000);
     }
 
     setPendingDeleteId(null); // סגירת המודל

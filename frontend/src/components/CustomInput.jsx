@@ -1,6 +1,6 @@
 import React from 'react';
 
-function CustomInput({ fieldId, label, type, value, onChange, error }) {
+function CustomInput({ fieldId, label, type, value, onChange, error, required=true }) {
   return (
     <div className="input-group">
 {/*         <label  */}
@@ -17,6 +17,7 @@ function CustomInput({ fieldId, label, type, value, onChange, error }) {
         onChange={onChange}
         className="input-control"
         placeholder={label}
+        required={required}
       />
       {error && <small className="error-text">{error}</small>}
     </div>

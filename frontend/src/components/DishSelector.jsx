@@ -22,6 +22,7 @@ function DishSelector(props) {
 
     }, [dishArr])
 
+    // רק בעתיד אם נרצה לעשות עריכה ל- order
     useEffect(() => {
         if (dishArr.length === 0 || !value) return;
         // נחפש את מספר המנה במערך המנות כדי למצוא א המיקום של המנה במערך

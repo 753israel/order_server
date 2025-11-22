@@ -28,7 +28,7 @@ const useApiStatus = (loading=false) => {
         rawResponse = await callbackApi({ token, id });
       else
         rawResponse = await callbackApi({ token });
-
+        // המרה של ג'יסון לאובייקט
       const responseBody = await rawResponse.json();
 
       //  הצלחה
@@ -36,7 +36,7 @@ const useApiStatus = (loading=false) => {
         return responseBody;
       }
 
-      if (rawResponse.status === 400 || rawResponse.status === 404) {
+      if (rawResponse.status === 400 || rawResponse.status === 404 || rawResponse.status === 409) {
         setError( responseBody?.error || "❌ לא התקבלה תגובה מהשרת או קרתה שגיאה בלתי צפויה");
       } else if (rawResponse.status === 403) {
         setError("⛔ אין לך הרשאה לבצע את הפעולה");

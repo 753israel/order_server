@@ -21,7 +21,7 @@ const getAllDailyMenu = async({token}) =>{
 }
 
 const addDishToMenu = async ({ token, id, data }) => {
-  const { dish_id } = data;
+  const { dish_id } = data; // object destruction דוגמא ל
   return await fetch(`${SERVER_API}/api/dailymenus/${id}/add-dish`, {
     method: "POST",
     headers: {
@@ -68,5 +68,3 @@ const dailymenuApi = {
 }
 
 export default dailymenuApi
-
-

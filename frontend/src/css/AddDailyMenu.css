@@ -124,3 +124,12 @@ button[type="button"]:hover {
   box-shadow: 0 0 20px rgba(251, 192, 45, 0.6);
   cursor: pointer;
 }
+
+
+/*  כפתור פעיל (נבחר) */
+button.active-btn {
+  background-color: #fbc02d;   /* צבע רקע שונה */
+  color: black;                /* טקסט שחור */
+  border: 2px solid #c62828;   /* גבול אדום להדגשה */
+  box-shadow: 0 0 15px rgba(198, 40, 40, 0.6); /* זוהר אדום */
+}

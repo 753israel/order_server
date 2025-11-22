@@ -32,6 +32,7 @@ const ordersByDate = async ({ token, id }) => {
     })
 }
 
+// שאנחנו שולחים נתונים לשרת אומרים לו שהסוג נתונים מסוג ג'יסון
 const sendConfirmationEmail = async ({ token, data }) => {
     return await fetch(`${SERVER_API}/api/orders/send-confirmation`, {
         method: "POST",
